@@ -22,6 +22,9 @@ final class SyncAgentTurn {
      * 运行号在发送前生成：审计中间件要靠它把审计行挂到这一轮，等执行完再拿框架消息 id 就晚了。
      * 这一轮的共享信号也在这里建：中间件写档位/人设标记，收口读同一个对象。
      * 入口拿到的同一个号与同一份信号既要进本地上下文，也要进框架上下文。
+     *
+     * <p>记账放在 finally：护栏（危机话术、人设一致性）后处理抛错时，模型那一次调用的
+     * token 已经花掉了，用量不能跟着丢——丢一条就少一次计费依据，也是运行表与用量表对不上的来源之一。</p>
      */
     static AgentResponse run(
             AgentTurnSupport turns, ResidentAgentDrain drain, AgentRequest request, Send send) {
@@ -33,9 +36,12 @@ final class SyncAgentTurn {
             RuntimeContext context = turns.context(request, runId, signals);
             long started = System.nanoTime();
             Msg reply = send.send(runId, signals);
-            String text = turns.finish(reply == null ? null : reply.getTextContent(), context);
-            turns.recordUsage(request, runId, reply, started);
-            return new AgentResponse(runId, text);
+            try {
+                String text = turns.finish(reply == null ? null : reply.getTextContent(), context);
+                return new AgentResponse(runId, text);
+            } finally {
+                turns.recordUsage(request, runId, reply, started);
+            }
         } finally {
             drain.endTurn();
         }

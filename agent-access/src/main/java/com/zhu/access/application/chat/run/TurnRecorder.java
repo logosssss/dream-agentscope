@@ -2,7 +2,6 @@ package com.zhu.access.application.chat.run;
 
 import com.zhu.access.application.chat.message.ChatMessageStore;
 import com.zhu.access.application.chat.session.SessionIndex;
-import com.zhu.access.application.chat.session.SessionListService;
 import com.zhu.common.util.Ids;
 import java.util.List;
 import java.util.function.LongConsumer;
@@ -19,7 +18,8 @@ public final class TurnRecorder {
 
     /**
      * 先写运行记录并挂到会话上。运行状态是成功时才追加气泡；写库失败不挡住气泡，也不抛给调用方。
-     * 运行号为空时当场生成。摘要截断沿用列表标题。气泡正文不截断，空文本写成空串。
+     * 运行号为空时当场生成。摘要按运行摘要限额裁剪（{@link RunSummaries}），不再沿用会话列表标题的 40 字。
+     * 气泡正文不截断，空文本写成空串。
      *
      * @param afterUserMessage 气泡写入成功后的附加动作，参数是 user 消息序号。不需要时传 null
      */
@@ -53,8 +53,8 @@ public final class TurnRecorder {
                     id,
                     requestId,
                     clientIp,
-                    SessionListService.title(inputText),
-                    SessionListService.title(output),
+                    RunSummaries.clip(inputText),
+                    RunSummaries.clip(output),
                     errorCode,
                     steps,
                     startedNanos);

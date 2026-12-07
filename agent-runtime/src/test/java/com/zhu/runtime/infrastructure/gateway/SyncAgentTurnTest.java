@@ -3,9 +3,9 @@ package com.zhu.runtime.infrastructure.gateway;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
-import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.nullable;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
@@ -120,6 +120,28 @@ class SyncAgentTurnTest {
 
         assertThat(response.text()).isEqualTo("safe");
         verify(turns).recordUsage(eq(request), eq(response.runId()), eq(reply), anyLong());
+        assertThat(drain.inFlight()).isZero();
+    }
+
+    /**
+     * 护栏抛错也要先记账：模型那一次调用已经花掉 token，后处理失败不能连用量一起丢。
+     * 这是运行表与用量表对不上的一个来源。
+     */
+    @Test
+    void finishFailureStillRecordsUsage() {
+        AgentTurnSupport turns = mock(AgentTurnSupport.class);
+        ResidentAgentDrain drain = new ResidentAgentDrain();
+        AgentRequest request = request();
+        RuntimeContext context = RuntimeContext.builder().userId("u").sessionId("s").build();
+        Msg reply = mock(Msg.class);
+        when(reply.getTextContent()).thenReturn("raw");
+        when(turns.context(eq(request), any(), any())).thenReturn(context);
+        when(turns.finish("raw", context)).thenThrow(new IllegalStateException("guard broke"));
+
+        assertThatThrownBy(() -> SyncAgentTurn.run(turns, drain, request, (runId, signals) -> reply))
+                .isInstanceOf(IllegalStateException.class);
+
+        verify(turns).recordUsage(eq(request), any(), eq(reply), anyLong());
         assertThat(drain.inFlight()).isZero();
     }
 
