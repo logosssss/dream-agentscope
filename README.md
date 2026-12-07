@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="web/public/icon-512.png" width="88" alt="Dream-SaaS" />
+</p>
+
 # dream-agentscope
 
 Dream-SaaS 开源仓库：基于 [AgentScope Java](https://github.com/agentscope-ai/agentscope-java) 的多 Agent 平台底座。

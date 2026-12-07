@@ -27,6 +27,17 @@ async function startUsing() {
       <p class="landing__lead">
         从 RAG 到多 Agent 编排的全栈底座。开源可自建，点进去就能试用。
       </p>
+      <ul class="landing__stack" aria-label="技术栈">
+        <li class="landing__stack-item">
+          <span class="landing__stack-mark" aria-hidden="true">A</span>AgentScope Java
+        </li>
+        <li class="landing__stack-item">
+          <span class="landing__stack-mark" aria-hidden="true">Q</span>Qwen（通义千问）
+        </li>
+        <li class="landing__stack-item">
+          <span class="landing__stack-mark" aria-hidden="true">J</span>Java 21
+        </li>
+      </ul>
       <div class="landing__actions">
         <button type="button" class="landing__cta" @click="startUsing">开始使用</button>
         <a class="landing__link" :href="githubUrl" target="_blank" rel="noopener noreferrer">
@@ -126,6 +137,44 @@ async function startUsing() {
   animation: landing-rise 0.8s ease-out 0.18s both;
 }
 
+.landing__stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  animation: landing-rise 0.8s ease-out 0.21s both;
+}
+
+.landing__stack-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.34rem 0.85rem 0.34rem 0.34rem;
+  border: 1px solid rgb(15 23 42 / 0.08);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.68);
+  color: #334155;
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  backdrop-filter: blur(6px);
+}
+
+/* 字母圆标：和品牌色同一支（pink → indigo），不引第三方商标图形。 */
+.landing__stack-mark {
+  display: grid;
+  place-items: center;
+  width: 1.45rem;
+  height: 1.45rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ec4899, #6366f1);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
 .landing__actions {
   display: flex;
   flex-wrap: wrap;
@@ -134,7 +183,6 @@ async function startUsing() {
   margin-top: 2rem;
   animation: landing-rise 0.8s ease-out 0.24s both;
 }
-
 .landing__cta {
   border: 0;
   border-radius: 0.75rem;
@@ -203,6 +251,7 @@ async function startUsing() {
   .landing__brand,
   .landing__title,
   .landing__lead,
+  .landing__stack,
   .landing__actions {
     animation: none;
   }
