@@ -1,5 +1,6 @@
 package com.zhu.admin.application.model;
 
+import com.zhu.common.util.ModelCoordinates;
 import com.zhu.ops.support.QueryLimits;
 
 import com.zhu.admin.api.model.ModelConfigCatalog;
@@ -148,7 +149,7 @@ public class MysqlModelConfigCatalog implements ModelConfigCatalog, ModelConfigL
                     || row.getModel() == null || row.getModel().isBlank()) {
                 return null;
             }
-            return row.getProvider() + ":" + row.getModel();
+            return ModelCoordinates.of(row.getProvider(), row.getModel());
         } catch (DataAccessException ex) {
             log.warning("model config lookup failed");
             throw new BusinessException(ErrorCode.UNAVAILABLE, "model config is unavailable");

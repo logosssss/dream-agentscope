@@ -12,4 +12,12 @@
 
     <artifactId>agent-common</artifactId>
     <name>agent-common</name>
+    <dependencies>
+        <!-- 只有一个纯静态工具类要测；不加这一条就得把用例塞进 bootstrap。 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
 </project>

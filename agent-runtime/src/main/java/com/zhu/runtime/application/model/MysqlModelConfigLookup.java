@@ -1,6 +1,7 @@
 package com.zhu.runtime.application.model;
 
 import com.zhu.common.exception.BusinessException;
+import com.zhu.common.util.ModelCoordinates;
 import com.zhu.common.exception.ErrorCode;
 import com.zhu.runtime.api.model.ModelConfigLookup;
 import com.zhu.readmodel.entity.model.ModelConfig;
@@ -39,7 +40,7 @@ public class MysqlModelConfigLookup implements ModelConfigLookup {
                     || row.getModel() == null || row.getModel().isBlank()) {
                 return null;
             }
-            return row.getProvider() + ":" + row.getModel();
+            return ModelCoordinates.of(row.getProvider(), row.getModel());
         } catch (DataAccessException ex) {
             log.warning("model config lookup failed");
             throw new BusinessException(ErrorCode.UNAVAILABLE, "model config is unavailable");
