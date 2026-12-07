@@ -1,12 +1,18 @@
 <script setup lang="ts">
 /**
- * 管理端壳：顶栏导航、操作人、本进程就绪、缺 Token 提示；子路由为业务页。
+ * 管理端壳：顶栏导航、当前登录人、本进程就绪；子路由为业务页。
+ * 登录态由路由守卫保证，这里只显示与退出。
  */
+import { logoutAdmin } from '@/shared/api/auth-api'
 import { loadAdminReadiness, type ReadinessCheck } from '@/shared/api/readiness'
-import { hasAdminToken, isAdminGateway, loadOperatorId, saveOperatorId } from '@/shared/auth/operator'
-import { onMounted, ref } from 'vue'
+import { isAdminGateway, loadOperatorId, saveOperatorId } from '@/shared/auth/operator'
+import { clearSession, loadSession } from '@/shared/auth/session'
+import { computed, onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 
-const tokenReady = hasAdminToken()
+const router = useRouter()
+const session = ref(loadSession())
+const tokenReady = computed(() => session.value !== null || isAdminGateway())
 const operatorId = ref('')
 const readinessStatus = ref('')
 const readinessChecks = ref<ReadinessCheck[]>([])
@@ -43,6 +49,14 @@ function readinessClass(state: string): string {
 /** 失焦时记住操作人。 */
 function persistOperator() {
   saveOperatorId(operatorId.value)
+}
+
+/** 退出：先作废服务端会话，再清本地并回登录页。 */
+async function signOut() {
+  await logoutAdmin()
+  clearSession()
+  session.value = null
+  await router.replace({ name: 'login' })
 }
 </script>
 
@@ -139,16 +153,30 @@ function persistOperator() {
             </RouterLink>
           </nav>
         </div>
-        <label class="flex items-center gap-2 text-sm text-[var(--color-text-muted)]">
-          <span>操作人</span>
-          <input
-            v-model="operatorId"
-            class="w-40 rounded-md border border-slate-300 px-2 py-1 text-[var(--color-text-main)] outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
-            placeholder="可空，默认 admin"
-            :disabled="!tokenReady"
-            @blur="persistOperator"
-          />
-        </label>
+        <div class="flex items-center gap-3">
+          <label class="flex items-center gap-2 text-sm text-[var(--color-text-muted)]">
+            <span>操作人</span>
+            <input
+              v-model="operatorId"
+              class="w-40 rounded-md border border-slate-300 px-2 py-1 text-[var(--color-text-main)] outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+              placeholder="默认取登录人"
+              :disabled="!tokenReady"
+              @blur="persistOperator"
+            />
+          </label>
+          <span v-if="session" class="text-sm text-[var(--color-text-muted)]">
+            {{ session.displayName || session.username }}
+            <span class="text-xs">（{{ session.role }}）</span>
+          </span>
+          <button
+            v-if="session"
+            type="button"
+            class="rounded-md border border-slate-300 px-2.5 py-1 text-sm text-[var(--color-text-muted)] hover:bg-slate-50"
+            @click="signOut"
+          >
+            退出
+          </button>
+        </div>
       </div>
       <p class="text-xs text-[var(--color-text-muted)]">
         本进程就绪
@@ -161,8 +189,8 @@ function persistOperator() {
           </span>
         </span>
       </p>
-      <p v-if="!tokenReady && !isAdminGateway()" class="text-sm text-[var(--color-danger)]">
-        未配置 VITE_ADMIN_TOKEN。请复制 web-admin/.env.example 为 .env.local，填写与 AGENTSCOPE_ADMIN_TOKEN 一致的值后重启 pnpm dev。列表与操作已禁用。
+      <p v-if="session?.mustChangePassword" class="text-sm text-[var(--color-danger)]">
+        当前账号仍在使用初始密码，请尽快修改（改密接口尚未开放，先联系系统负责人）。
       </p>
     </header>
 

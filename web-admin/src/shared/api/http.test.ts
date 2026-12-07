@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { adminHeaders } from './http'
+import { saveSession } from '@/shared/auth/session'
 
 /**
  * 管理端鉴权头组装。
- * 关键约束：现网是网关代填 X-Caller-Token，浏览器包内不放 Admin Token；
- * 所以「网关模式不带头」和「本地缺令牌要报可操作的错」都必须锁住。
+ * 关键约束：有登录会话就带 Bearer，没有才退化成本地 VITE_ADMIN_TOKEN；
+ * 现网不再由 Nginx 代填令牌，所以「没有凭据时不带 X-Caller-Token」必须锁住。
  */
 describe('adminHeaders', () => {
   beforeEach(() => {
@@ -12,27 +13,43 @@ describe('adminHeaders', () => {
     localStorage.clear()
   })
 
-  it('网关模式不设置 X-Caller-Token', () => {
-    vi.stubEnv('VITE_ADMIN_GATEWAY', 'true')
-    vi.stubEnv('VITE_ADMIN_TOKEN', '')
+  it('有会话时带 Bearer 且不带 X-Caller-Token', () => {
+    vi.stubEnv('VITE_ADMIN_TOKEN', 'local-admin-token')
+    saveSession({
+      token: 'session-token',
+      expiresAt: '2099-01-01T00:00:00',
+      username: 'admin',
+      displayName: '初始管理员',
+      role: 'SUPER_ADMIN',
+      mustChangePassword: false,
+    })
 
     const headers = adminHeaders()
 
+    expect(headers.get('Authorization')).toBe('Bearer session-token')
     expect(headers.has('X-Caller-Token')).toBe(false)
     expect(headers.get('Content-Type')).toBe('application/json')
   })
 
-  it('本地模式带上去掉首尾空白的令牌', () => {
-    vi.stubEnv('VITE_ADMIN_GATEWAY', 'false')
+  it('没有会话时退回本地令牌', () => {
     vi.stubEnv('VITE_ADMIN_TOKEN', '  local-admin-token  ')
 
     expect(adminHeaders().get('X-Caller-Token')).toBe('local-admin-token')
   })
 
-  it('本地模式缺令牌时报可操作的错', () => {
-    vi.stubEnv('VITE_ADMIN_GATEWAY', 'false')
+  it('都没有时不带任何凭据（交给后端 401 再跳登录）', () => {
     vi.stubEnv('VITE_ADMIN_TOKEN', '')
 
-    expect(() => adminHeaders()).toThrow(/未配置 VITE_ADMIN_TOKEN/)
+    const headers = adminHeaders()
+
+    expect(headers.has('X-Caller-Token')).toBe(false)
+    expect(headers.has('Authorization')).toBe(false)
+  })
+
+  it('带上已记住的操作人', () => {
+    vi.stubEnv('VITE_ADMIN_TOKEN', 'local-admin-token')
+    localStorage.setItem('agentscope.admin.operatorId', 'ops-7')
+
+    expect(adminHeaders().get('X-Operator-Id')).toBe('ops-7')
   })
 })

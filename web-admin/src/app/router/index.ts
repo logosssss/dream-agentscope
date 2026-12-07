@@ -1,12 +1,18 @@
+import { hasLiveSession } from '@/shared/auth/session'
 import { createRouter, createWebHistory } from 'vue-router'
 
 /**
- * 管理端路由。无登录页；缺 Token 由壳层禁用操作。
+ * 管理端路由。登录页在壳层之外，其余页面要求已登录。
  */
 const router = createRouter({
   // BASE_URL 跟 Vite base 走；现网 /ops/ 时路由也要挂在子路径下。
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
+    {
+      path: '/login',
+      name: 'login',
+      component: () => import('@/views/LoginView.vue'),
+    },
     {
       path: '/',
       component: () => import('@/layout/AdminShell.vue'),
@@ -75,6 +81,21 @@ const router = createRouter({
       ],
     },
   ],
+})
+
+/**
+ * 未登录一律回登录页，并把原地址带上，登录后回跳。
+ * 已登录再访问登录页则回首页，避免重复登录。
+ */
+router.beforeEach((to) => {
+  const authed = hasLiveSession()
+  if (!authed && to.name !== 'login') {
+    return { name: 'login', query: { redirect: to.fullPath } }
+  }
+  if (authed && to.name === 'login') {
+    return { path: '/' }
+  }
+  return true
 })
 
 export default router

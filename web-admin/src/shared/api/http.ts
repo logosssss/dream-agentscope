@@ -1,19 +1,28 @@
-import { hasAdminToken, loadOperatorId } from '@/shared/auth/operator'
+import { clearSession, loadSession } from '@/shared/auth/session'
+import { loadOperatorId } from '@/shared/auth/operator'
 import type { ApiResult } from '@/shared/types/api.types'
 
 /**
- * 管理端 JSON 调用。带 X-Caller-Token（Admin Token）与可选 X-Operator-Id。
+ * 管理端 JSON 调用。身份优先用登录会话令牌，其次本地 VITE_ADMIN_TOKEN。
+ *
+ * 现网不再由 Nginx 代填 X-Caller-Token：浏览器必须带着会话令牌请求，
+ * 否则 401 一律回登录页。
  */
 
-/** 组装鉴权头。本地缺 Token 抛错；网关模式不带头，由 Nginx 注入 X-Caller-Token。 */
+/** 登录页相对 BASE_URL 的路径。 */
+export const LOGIN_PATH = 'login'
+
+/** 组装鉴权头。有会话带 Bearer；否则本地联调可带 VITE_ADMIN_TOKEN。 */
 export function adminHeaders(extra?: HeadersInit): Headers {
   const headers = new Headers(extra)
-  if (!hasAdminToken()) {
-    throw new Error('未配置 VITE_ADMIN_TOKEN，请复制 web-admin/.env.example 为 .env.local 并填写')
-  }
-  const token = import.meta.env.VITE_ADMIN_TOKEN
-  if (token && token.trim() !== '') {
-    headers.set('X-Caller-Token', token.trim())
+  const session = loadSession()
+  if (session) {
+    headers.set('Authorization', `Bearer ${session.token}`)
+  } else {
+    const token = import.meta.env.VITE_ADMIN_TOKEN
+    if (token && token.trim() !== '') {
+      headers.set('X-Caller-Token', token.trim())
+    }
   }
   const operator = loadOperatorId()
   if (operator) {
@@ -25,8 +34,18 @@ export function adminHeaders(extra?: HeadersInit): Headers {
   return headers
 }
 
+/** 跳登录页。已经在登录页就不再跳，避免循环刷新。 */
+function toLogin(): void {
+  clearSession()
+  const base = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '')
+  const target = `${base}/${LOGIN_PATH}`
+  if (typeof window !== 'undefined' && !window.location.pathname.endsWith(`/${LOGIN_PATH}`)) {
+    window.location.assign(target)
+  }
+}
+
 /**
- * JSON API。401/503/ok=false 都转成 Error。
+ * JSON API。401 清会话并跳登录页；503/ok=false 都转成 Error。
  */
 export async function apiJson<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, {
@@ -45,7 +64,8 @@ export async function apiJson<T>(path: string, init?: RequestInit): Promise<T> {
   }
 
   if (response.status === 401) {
-    throw new Error(body?.message || '未授权：请检查 VITE_ADMIN_TOKEN 是否与 AGENTSCOPE_ADMIN_TOKEN 一致')
+    toLogin()
+    throw new Error(body?.message || '未登录或会话已过期，请重新登录')
   }
 
   if (response.status === 503) {
