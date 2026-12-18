@@ -32,13 +32,13 @@
 
 ## 改动
 
-1. `agent-runtime/src/main/java/com/zhu/runtime/api/event/AuditRecorder.java`：加 5 参默认方法。
-2. `agent-runtime/.../infrastructure/persistence/event/MybatisAuditRecorder.java`：3 参转调私有 `write(..., null, null, detail)`；5 参写 `sessionId` / `runId`（空白→null）。
-3. `agent-readmodel/.../entity/event/AgentEventAudit.java`：两列注释从「当前不写」改成「执行内核写入时带上，任务类动作留空」。
-4. `agent-runtime/.../domain/CallIdentity.java`：扩成 4 字段，`NONE` 补齐，`from(RuntimeContext)` 读 `runId`。
-5. `agent-runtime/.../domain/middleware/AuditMiddleware.java`、`FileWriteLimitMiddleware.java`、`application/usage/AuditUsageMeter.java`：改为 5 参，传 `identity.sessionId()` / `identity.runId()`。
-6. `agent-runtime/.../application/turn/AgentTurnSupport.java`：`context(request, runId)` 写 `runId`；删除 `runIdOf(Msg)`。
-7. `agent-runtime/.../infrastructure/gateway/ChannelGateway.java`：四个入口调用前生成 `runId`；同步返回 `new AgentResponse(runId, text)`；流式去掉 `AtomicReference`，`onStreamEvent` 只记 usage。
+1. `agent-core/agent-runtime/src/main/java/com/zhu/runtime/api/event/AuditRecorder.java`：加 5 参默认方法。
+2. `agent-core/agent-runtime/.../infrastructure/persistence/event/MybatisAuditRecorder.java`：3 参转调私有 `write(..., null, null, detail)`；5 参写 `sessionId` / `runId`（空白→null）。
+3. `agent-platform/agent-readmodel/.../entity/event/AgentEventAudit.java`：两列注释从「当前不写」改成「执行内核写入时带上，任务类动作留空」。
+4. `agent-core/agent-runtime/.../domain/CallIdentity.java`：扩成 4 字段，`NONE` 补齐，`from(RuntimeContext)` 读 `runId`。
+5. `agent-core/agent-runtime/.../domain/middleware/AuditMiddleware.java`、`FileWriteLimitMiddleware.java`、`application/usage/AuditUsageMeter.java`：改为 5 参，传 `identity.sessionId()` / `identity.runId()`。
+6. `agent-core/agent-runtime/.../application/turn/AgentTurnSupport.java`：`context(request, runId)` 写 `runId`；删除 `runIdOf(Msg)`。
+7. `agent-core/agent-runtime/.../infrastructure/gateway/ChannelGateway.java`：四个入口调用前生成 `runId`；同步返回 `new AgentResponse(runId, text)`；流式去掉 `AtomicReference`，`onStreamEvent` 只记 usage。
 8. 测试：`MybatisAuditRecorderTest` 两例（3 参两列留空 / 5 参写入且空白落 null）、`LongTermMemoryIdentityVisibilitySpikeTest` 构造 4 参身份并写 `runId`、`MySqlRedisChatE2ETest` 断言同一 `run_id` 的审计行 > 0 且没有 `agent.call.error`。
 9. 审计行的 `user_id` 仍由中间件从身份取；`source` 仍是 `EXECUTOR`。
 

@@ -12,7 +12,7 @@
 
     <!--
       产品模块聚合：只整理 reactor 树，不承载依赖版本。
-      各 agent-product-* 的 parent 仍指向根 dream-agentscope。
+      各 agent-product-* 的 parent 指向本 POM（坐标与插件版本仍由根 dream-agentscope 管理）。
     -->
     <artifactId>agent-products</artifactId>
     <packaging>pom</packaging>

@@ -46,12 +46,12 @@
 
 ```plain
 src/
-├── app/                          # 应用入口
+├── agent-app/                          # 应用入口
 │   ├── main.ts
 │   ├── router/                   # 路由配置（动态扫描生成）
 │   └── styles/                   # 全局 Token、基础 CSS Reset
 │
-├── platform/                     # 平台层
+├── agent-platform/                     # 平台层
 │   ├── layout/                   # 整体骨架（侧边栏、Header）
 │   │   ├── AppLayout.vue
 │   │   └── AgentSwitcher.vue     # 左侧 Agent 切换导航

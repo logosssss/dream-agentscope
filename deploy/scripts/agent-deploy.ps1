@@ -1,4 +1,4 @@
-﻿# dream-agentscope 现网一键部署（关卡制，失败即停，零自动重试）
+# dream-agentscope 现网一键部署（关卡制，失败即停，零自动重试）
 # 用法（仓库根目录）:
 #   .\deploy\scripts\agent-deploy.ps1 -Target frontend
 #   .\deploy\scripts\agent-deploy.ps1 -Target user
@@ -205,8 +205,8 @@ if ($SkipBuild) {
     }
 
     $pl = @()
-    if (Need-User) { $pl += "agent-bootstrap" }
-    if (Need-Admin) { $pl += "agent-admin" }
+    if (Need-User) { $pl += ":agent-bootstrap" }
+    if (Need-Admin) { $pl += ":agent-admin" }
     $pl = $pl | Select-Object -Unique
     if ($pl.Count -gt 0) {
         $plArg = ($pl -join ",")
@@ -224,14 +224,14 @@ if (Need-Frontend) {
 $userJar = $null
 $adminJar = $null
 if (Need-User) {
-    $userJar = Resolve-ModuleJar "agent-bootstrap" "agent-bootstrap"
-    if (-not $userJar) { Fail-Gate 2 "缺少 agent-bootstrap/target/agent-bootstrap-*.jar" "本机 mvn 终端最后 80 行" }
+    $userJar = Resolve-ModuleJar "agent-app/agent-bootstrap" "agent-bootstrap"
+    if (-not $userJar) { Fail-Gate 2 "缺少 agent-app/agent-bootstrap/target/agent-bootstrap-*.jar" "本机 mvn 终端最后 80 行" }
     $built += $userJar
     Write-Host ("OK user jar ({0:N0} MB): {1}" -f ((Get-Item $userJar).Length / 1MB), $userJar)
 }
 if (Need-Admin) {
-    $adminJar = Resolve-ModuleJar "agent-admin" "agent-admin"
-    if (-not $adminJar) { Fail-Gate 2 "缺少 agent-admin/target/agent-admin-*.jar" "本机 mvn 终端最后 80 行" }
+    $adminJar = Resolve-ModuleJar "agent-app/agent-admin" "agent-admin"
+    if (-not $adminJar) { Fail-Gate 2 "缺少 agent-app/agent-admin/target/agent-admin-*.jar" "本机 mvn 终端最后 80 行" }
     $built += $adminJar
     Write-Host ("OK admin jar ({0:N0} MB): {1}" -f ((Get-Item $adminJar).Length / 1MB), $adminJar)
 }

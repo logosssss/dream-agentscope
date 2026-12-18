@@ -48,7 +48,7 @@ Maven 模块与 ArchUnit 禁向（可执行规则在 `ArchitectureTest`）。箭
 ```mermaid
 flowchart TB
   bootstrap["agent-bootstrap"]
-  products["agent-products/*\n如 companion"]
+  products["products/*\n如 companion"]
   admin["agent-admin"]
   access["agent-access"]
   runtime["agent-runtime"]

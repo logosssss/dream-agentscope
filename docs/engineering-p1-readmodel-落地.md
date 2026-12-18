@@ -46,8 +46,8 @@
 | 检查 | 结果 |
 | --- | --- |
 | `mvn -B -ntp -Pstrict -DskipTests compile` | 通过（17 个模块） |
-| `mvn -B -ntp -Pstrict -pl agent-db test` | 3 个用例通过（Schema 契约 + 迁移目录 + 单 owner） |
-| `mvn -B -ntp -Pstrict -pl agent-bootstrap -am -Dtest=ArchitectureTest test` | 2 个用例通过（含新增 readmodel 规则） |
+| `mvn -B -ntp -Pstrict -pl :agent-db test` | 3 个用例通过（Schema 契约 + 迁移目录 + 单 owner） |
+| `mvn -B -ntp -Pstrict -pl :agent-bootstrap -am -Dtest=ArchitectureTest test` | 2 个用例通过（含新增 readmodel 规则） |
 | `mvn -B -ntp -Pstrict test "-Dtest=!OssObjectStoreTest"` | **430 个用例，0 失败 0 错误** |
 | 共享表 Mapper 唯一性 | access / admin / runtime 的 `src/main/resources/mapper` 已无 15 张表的同名 XML |
 | `agent-db` 迁移 | 仍为 41 个 SQL、版本连续（未改 DDL） |

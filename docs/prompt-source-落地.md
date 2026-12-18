@@ -32,9 +32,9 @@
 
 ## 改动
 
-1. `agent-product-companion/.../binding/CompanionResidentAgentBinding.java`：注入 `PromptService`；`customize` 改用 `systemPrompt()`；新增 `systemPrompt()` 并写清「装配时读一次」。
-2. `agent-product-companion/pom.xml`：加 `spring-boot-starter-test`（test scope），让产品能自带用例，不必再借 bootstrap。
-3. `agent-product-companion/src/test/.../binding/CompanionSystemPromptTest.java`：外部模板优先、缺失退兜底、读取口缺席仍有兜底、问的是平台键且不带变量。
+1. `agent-products/agent-product-companion/.../binding/CompanionResidentAgentBinding.java`：注入 `PromptService`；`customize` 改用 `systemPrompt()`；新增 `systemPrompt()` 并写清「装配时读一次」。
+2. `agent-products/agent-product-companion/pom.xml`：加 `spring-boot-starter-test`（test scope），让产品能自带用例，不必再借 bootstrap。
+3. `agent-products/agent-product-companion/src/test/.../binding/CompanionSystemPromptTest.java`：外部模板优先、缺失退兜底、读取口缺席仍有兜底、问的是平台键且不带变量。
 
 ## 验收（2026-11-26 本机 JDK 21）
 

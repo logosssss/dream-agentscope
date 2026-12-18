@@ -38,6 +38,10 @@ function statusClass(value: string): string {
   if (value === 'FAILED') {
     return 'text-[var(--color-danger)]'
   }
+  // 工具/审批步骤只看到「开始」，没有结果回执。
+  if (value === 'STARTED') {
+    return 'text-[var(--color-warning,#b45309)]'
+  }
   return 'text-[var(--color-text-muted)]'
 }
 

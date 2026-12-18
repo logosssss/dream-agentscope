@@ -1,6 +1,6 @@
-# agent-products
+# agent-products（产品实现）
 
-产品模块聚合（reactor）。各 `agent-product-*` 列在本 POM 的 `<modules>`；坐标与插件版本仍由根 `dream-agentscope` 管理（子模块 `parent` 仍指根，F1/D1）。
+产品实现层（`agent-products`）：各 `agent-product-*` 的 `parent` 指向本 POM，坐标与插件版本仍由根 `dream-agentscope` 管理。不得依赖 `app` 层（`ArchitectureTest` 的 `PRODUCTS_MUST_NOT_DEPEND_ON_APP` 守着）。
 
 ## 拓扑（已锁定：P3 / A1）
 

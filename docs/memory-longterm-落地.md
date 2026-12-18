@@ -57,7 +57,7 @@
 
 3. **拆除 Companion 召回与写入** — 已完成  
    `HarnessAgentFactory.customizeCompanion` 不再挂 Companion 情景/画像中间件。  
-   `agent-runtime/README.md` 已改对话路径说明。表/集合硬删见 [`docs/memory-hard-delete-落地.md`](memory-hard-delete-落地.md)。  
+   `agent-core/agent-runtime/README.md` 已改对话路径说明。表/集合硬删见 [`docs/memory-hard-delete-落地.md`](memory-hard-delete-落地.md)。  
 4. **README / 专题收尾** — 已完成  
    权威写清：跨会话记忆 = 用户工作区 `MEMORY.md`（Harness flush/consolidation，`memory_*`）。  
    管理端**无**情景/画像 API。表 / `api.memory` / Milvus `episodic_memory` / 旧 Middleware **已硬删**（见 [`docs/memory-hard-delete-落地.md`](memory-hard-delete-落地.md)）。

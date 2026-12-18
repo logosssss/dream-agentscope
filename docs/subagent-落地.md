@@ -45,7 +45,7 @@
    `customizeCompanion`：`subagent(subagentProbe())`（`SUBAGENT_PROBE_NAME` / ISOLATED / 继承权限 / 零工具 / `Mode.SUBAGENT` / `persistSession=false`）。  
    `customizeEcho` 不挂声明。测：`DisableDynamicSubagentsWiringTest`。  
 3. **README / 专题收口** — 已完成  
-   `agent-runtime/README.md` 与 `HarnessAgentFactory` 注释写清：动态已关、companion 仅 `subagent-probe`、echo 不挂。  
+   `agent-core/agent-runtime/README.md` 与 `HarnessAgentFactory` 注释写清：动态已关、companion 仅 `subagent-probe`、echo 不挂。  
    明确不做 Remote / 多角色 / 动态恢复；嵌套为已知限制（见上表）。
 
 ## 验收要点

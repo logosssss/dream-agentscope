@@ -45,7 +45,7 @@
    工厂注释写清：单独 Curator 无效、开启须成对、开启路径另块。  
    测试：`SkillsCuratorDefaultOffWiringTest`（源码无 `.enableSkill*(` 调用 + 动态关下无 manage/Curator 面）。
 3. **README / 专题收尾** — 已完成  
-   `agent-runtime/README.md` 与 `HarnessAgentFactory` 类/方法注释与本文一致；  
+   `agent-core/agent-runtime/README.md` 与 `HarnessAgentFactory` 类/方法注释与本文一致；  
    不宣称已接开启路径 / Marketplace / Promotion。
 
 ## 验收要点

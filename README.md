@@ -91,24 +91,50 @@ Dream-SaaS 开源仓库：基于 [AgentScope Java](https://github.com/agentscope
 
 ### 模块表
 
+模块按职责分四层，依赖只能从上层指下层：`agent-app → agent-products → agent-core → agent-platform`（反向依赖由 ArchUnit 的四层规则守着）。
+
+**`agent-platform`（基础层）**
+
 | 路径 | 说明 |
 |------|------|
-| [`agent-bootstrap`](./agent-bootstrap/README.md) | 用户进程入口，聚合扫描 `com.zhu` |
-| [`agent-db`](./agent-db/README.md) | 全仓 Flyway SQL 唯一来源（无业务 Java；仅用户进程迁移） |
-| [`agent-admin`](./agent-admin/README.md) | 管理进程入口 |
-| [`agent-access`](./agent-access/README.md) | 用户侧 HTTP、身份、额度、聊天接入 |
-| [`agent-runtime`](./agent-runtime/README.md) | 执行内核：HarnessAgent、中间件、产品缝（`ProductModule`）、工具挂载 |
-| [`agent-semantic`](./agent-semantic/README.md) | 语义契约 / api / 共享权限·提示词·目录（不含具体产品实现） |
-| [`agent-product-api`](./agent-product-api/README.md) | 产品契约：`ProductModule`（agentId / 工具 / 完成判据 / 装配） |
-| [`agent-products/`](./agent-products/README.md) | 产品模块聚合；当前 `agent-product-companion` |
-| [`agent-state`](./agent-state/README.md) | DistributedStore / 远程工作区状态 |
-| [`agent-vector`](./agent-vector/README.md) | Milvus 集合与检索相关 |
-| [`agent-object-store`](./agent-object-store/README.md) | 对象存储抽象（local/OSS/S3/MinIO） |
-| [`agent-cache`](./agent-cache/README.md) | 缓存层聚合：`api`（门面/键/限流·布隆形状）+ `redis`（Lettuce + Redisson） |
-| [`agent-common`](./agent-common/README.md) | 异常、DTO、上下文、令牌比较等 |
-| [`agent-readmodel`](./agent-readmodel/README.md) | 多进程共用表的唯一 owner：entity + Mapper + XML（只放数据形状，不含业务规则） |
-| [`agent-ops`](./agent-ops/README.md) | 两个进程共用的运营行为：租户/用户目录、额度、待办、附件、删除请求、用量读侧（只碰 readmodel 与 cache-api） |
-| [`agent-test-support`](./agent-test-support/README.md) | 测试替身与夹具（`test-jar`，不进部署包） |
+| [`agent-common`](./agent-platform/agent-common/README.md) | 异常、DTO、上下文、令牌比较等 |
+| [`agent-readmodel`](./agent-platform/agent-readmodel/README.md) | 多进程共用表的唯一 owner：entity + Mapper + XML（只放数据形状，不含业务规则） |
+| [`agent-db`](./agent-platform/agent-db/README.md) | 全仓 Flyway SQL 唯一来源（无业务 Java；仅用户进程迁移） |
+| [`agent-vector`](./agent-platform/agent-vector/README.md) | Milvus 集合与检索相关 |
+| [`agent-object-store`](./agent-platform/agent-object-store/README.md) | 对象存储抽象（local/OSS/S3/MinIO） |
+| [`agent-cache-api`](./agent-platform/agent-cache-api/README.md) | 缓存门面 / 键 / 限流·布隆形状；业务只依赖它 |
+| [`agent-cache-redis`](./agent-platform/agent-cache-redis/README.md) | 缓存 Redis 实现（Lettuce + Redisson）；仅 bootstrap/admin 装配 |
+| [`agent-state`](./agent-platform/agent-state/README.md) | DistributedStore / 远程工作区状态 |
+| [`agent-semantic`](./agent-platform/agent-semantic/README.md) | 语义契约 / api / 共享权限·提示词·目录（不含具体产品实现） |
+| [`agent-product-api`](./agent-platform/agent-product-api/README.md) | 产品契约：`ProductModule`（agentId / 工具 / 完成判据 / 装配） |
+| [`agent-ops`](./agent-platform/agent-ops/README.md) | 两个进程共用的运营行为：租户/用户目录、额度、待办、附件、删除请求、用量读侧（只碰 readmodel 与 cache-api） |
+| [`agent-test-support`](./agent-platform/agent-test-support/README.md) | 测试替身与夹具（`test-jar`，不进部署包） |
+
+**`agent-core`（核心层）**
+
+| 路径 | 说明 |
+|------|------|
+| [`agent-runtime`](./agent-core/agent-runtime/README.md) | 执行内核：HarnessAgent、中间件、产品缝（`ProductModule`）、工具挂载 |
+| [`agent-docs`](./agent-core/agent-docs/README.md) | 文档域：公开阅读、搜索、单篇提问 |
+
+**`agent-products`（产品实现）**
+
+| 路径 | 说明 |
+|------|------|
+| [`agent-products/`](./agent-products/README.md) | 产品模块聚合；当前 `agent-product-companion`、`agent-product-docs` |
+
+**`agent-app`（接入与装配）**
+
+| 路径 | 说明 |
+|------|------|
+| [`agent-access`](./agent-app/agent-access/README.md) | 用户侧 HTTP、身份、额度、聊天接入 |
+| [`agent-admin`](./agent-app/agent-admin/README.md) | 管理进程入口 |
+| [`agent-bootstrap`](./agent-app/agent-bootstrap/README.md) | 用户进程入口，聚合扫描 `com.zhu` |
+
+**其它**
+
+| 路径 | 说明 |
+|------|------|
 | [`web`](./web/README.md) | 用户端（介绍页、搭子、附件、知识库等） |
 | [`web-admin`](./web-admin/README.md) | 管理端 |
 | [`deploy/`](./deploy/) | Nacos / MySQL / Nginx / Milvus 示例 |
@@ -193,10 +219,10 @@ mysql -u ... -p agentscope < deploy/mysql/seed-demo-tenant-user.sql
 
 ```bash
 # 用户进程（Flyway + 业务 API）
-mvn -pl agent-bootstrap -am spring-boot:run
+mvn -pl :agent-bootstrap -am spring-boot:run
 
 # 另开终端：管理进程（可选，运维 UI 需要）
-mvn -pl agent-admin -am spring-boot:run
+mvn -pl :agent-admin -am spring-boot:run
 ```
 
 探活：
@@ -213,7 +239,7 @@ curl -s http://127.0.0.1:8100/health/ready
 ### 5. 无 Nacos 时（短路径）
 
 1. 保持 `NACOS_ADDR` 为空。
-2. 打开 [`agent-bootstrap/src/main/resources/application.yml`](./agent-bootstrap/src/main/resources/application.yml) 文末「无 Nacos 本地兜底」注释块（管理进程对称处理）。
+2. 打开 [`agent-app/agent-bootstrap/src/main/resources/application.yml`](./agent-app/agent-bootstrap/src/main/resources/application.yml) 文末「无 Nacos 本地兜底」注释块（管理进程对称处理）。
 3. 用环境变量提供数据源、Redis、Milvus、Caller/Admin、模型密钥。
 4. 仍须保证中间件连通，否则正式启动会退出。
 
@@ -229,7 +255,7 @@ curl -s http://127.0.0.1:8100/health/ready
 
 - **infra**：启动合并一次，**不热更**；改连接/密钥后重启进程
 - **业务 yaml**：白名单内键可热更；非法推送拒收并保留上一份；只影响之后新请求
-- 允许键见各进程 classpath：`nacos-allowlist.yml`（用户：[`agent-bootstrap/.../nacos-allowlist.yml`](./agent-bootstrap/src/main/resources/nacos-allowlist.yml)；管理：[`agent-admin/.../nacos-allowlist.yml`](./agent-admin/src/main/resources/nacos-allowlist.yml)）
+- 允许键见各进程 classpath：`nacos-allowlist.yml`（用户：[`agent-app/agent-bootstrap/.../nacos-allowlist.yml`](./agent-app/agent-bootstrap/src/main/resources/nacos-allowlist.yml)；管理：[`agent-app/agent-admin/.../nacos-allowlist.yml`](./agent-app/agent-admin/src/main/resources/nacos-allowlist.yml)）
 
 ### 令牌
 
@@ -363,7 +389,7 @@ CI 见 [`.github/workflows/ci.yml`](./.github/workflows/ci.yml)：`boundary`（�
 上线 / 开源前人工门禁见 [`docs/release-gate.md`](./docs/release-gate.md)（自动化全绿 + 固定冒烟路径）。
 
 真 MySQL + 真 Redis 的端到端链路（Flyway → 注册 → 登录 → 附件上传下载 → 落库）在
-`agent-bootstrap/src/test/java/com/zhu/bootstrap/MySqlRedisE2ETest.java`，靠 Testcontainers 起容器。
+`agent-app/agent-bootstrap/src/test/java/com/zhu/bootstrap/MySqlRedisE2ETest.java`，靠 Testcontainers 起容器。
 本机没有 Docker 时该类自动跳过（`disabledWithoutDocker = true`），所以本地 `mvn test` 仍是绿的；
 CI 的 Ubuntu runner 有 Docker，会真跑。`verify` job 之后还有一步会检查四类端到端的 surefire 报告，
 **skipped 不为 0 就直接红**——避免「本机跳过、CI 也跳过」的假绿。
@@ -387,8 +413,8 @@ CI 的 Ubuntu runner 有 Docker，会真跑。`verify` job 之后还有一步会
 
 | 主题 | 入口 |
 |------|------|
-| 微信扫码 | infra 配 `agentscope.wx.mini.app-id` / `app-secret`；行为见 [`agent-access/README.md`](./agent-access/README.md) |
-| 对象存储 OSS/S3/MinIO | `agentscope.object-store.*`，见 [`agent-object-store/README.md`](./agent-object-store/README.md) |
+| 微信扫码 | infra 配 `agentscope.wx.mini.app-id` / `app-secret`；行为见 [`agent-app/agent-access/README.md`](./agent-app/agent-access/README.md) |
+| 对象存储 OSS/S3/MinIO | `agentscope.object-store.*`，见 [`agent-platform/agent-object-store/README.md`](./agent-platform/agent-object-store/README.md) |
 | OpenTelemetry | infra `agentscope.otel.endpoint`；未配导出地址时 span 丢弃 |
 | Nginx 生产代填 Token | [`deploy/nginx/README.md`](./deploy/nginx/README.md) |
 | Milvus 旧集合清理 | [`deploy/milvus/drop-legacy-collections.md`](./deploy/milvus/drop-legacy-collections.md) |

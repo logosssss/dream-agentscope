@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.zhu</groupId>
+        <artifactId>agent-app</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>agent-admin</artifactId>
+    <name>agent-admin</name>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.zhu</groupId>
+            <artifactId>agent-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.zhu</groupId>
+            <artifactId>agent-readmodel</artifactId>
+        </dependency>
+        <dependency>
+            <!-- 管理侧审计/租户/额度等已迁入本模块；读穿只依赖 cache-api。 -->
+            <groupId>com.zhu</groupId>
+            <artifactId>agent-ops</artifactId>
+    </dependency>
+
+    <dependency>
+      <groupId>com.zhu</groupId>
+      <artifactId>agent-cache-api</artifactId>
+        </dependency>
+        <dependency>
+            <!-- 工具目录在产品语义模块；管理进程只引登记接口，不引运行层。 -->
+            <groupId>com.zhu</groupId>
+            <artifactId>agent-semantic</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.alibaba.nacos</groupId>
+            <artifactId>nacos-client</artifactId>
+        </dependency>
+        <!-- Redis 建连与探测走 agent-cache-redis 自动配置，不再本地建厂。 -->
+        <dependency>
+            <groupId>com.zhu</groupId>
+            <artifactId>agent-cache-redis</artifactId>
+        </dependency>
+        <dependency>
+            <!-- 管理进程直连 MySQL；不依赖 agent-state，需自带驱动。 -->
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <!-- 指标与只读运维端点；端点绑在回环地址的独立端口（见 application.yml）。 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-registry-prometheus</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <skip>false</skip>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

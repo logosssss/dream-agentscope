@@ -34,9 +34,9 @@
 
 ## 改动
 
-1. `agent-db/src/main/resources/db/migration/V46__agent_run_request_id.sql`：给 `agent_run` 加 `request_id` 与 `idx_request_id`。
-2. `agent-access/.../persistence/entity/run/AgentRun.java`：加 `requestId` 字段与读写方法。
-3. `agent-access/src/main/resources/mapper/AgentRunMapper.xml`：`insertFinished` 写入，`listOwned` / `findOwned` 读回。
+1. `agent-platform/agent-db/src/main/resources/db/migration/V46__agent_run_request_id.sql`：给 `agent_run` 加 `request_id` 与 `idx_request_id`。
+2. `agent-app/agent-access/.../persistence/entity/run/AgentRun.java`：加 `requestId` 字段与读写方法。
+3. `agent-app/agent-access/src/main/resources/mapper/AgentRunMapper.xml`：`insertFinished` 写入，`listOwned` / `findOwned` 读回。
 4. `RunLog.complete(...)` 增加 `String requestId` 参数；`MysqlRunLog` 截断后写入，`AbsentRunLog` 忽略。
 5. `ChatAppService` / `ApiChatAppService`：同步与流式四个入口在方法开头 `RequestIdContext.get()`，私有 `finish(...)` 接收并透传。
 6. `RunSummary` 增加 `requestId`，`MysqlRunQuery.summary` 填（null → 空串）。

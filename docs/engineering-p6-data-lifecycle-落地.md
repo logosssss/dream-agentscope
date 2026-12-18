@@ -41,15 +41,15 @@ P0–P5 之后还有一个明显的说不过去的地方：**用户点「删除�
 
 ## 改动清单
 
-1. 迁移 `agent-db/src/main/resources/db/migration/V44__data_deletion_execution.sql`（2 列 + 1 索引）。
-2. `agent-access/.../application/lifecycle/UserDataPurger.java`：硬删 + 脱敏 + 附件字节 + 知识向量，`dry-run` 与单表上限统一由内部 `step` 拦。
-3. `agent-access/.../application/lifecycle/DeletionExecutionWorker.java`：扫 `APPROVED`、抢 `RUNNING`、写 `DONE` / `FAILED`、`@Scheduled` 入口（开关关着空转）。
-4. `agent-access/.../application/lifecycle/RetentionSweeper.java` + `RetentionTargets.java`：策略 → 表/时间列映射（纯函数，单测）+ 按 `DELETE` 分批清理。
-5. `agent-access/.../application/lifecycle/LifecycleProperties.java` + `config/LifecycleConfig.java`：六个旋钮，默认全关。
-6. `agent-bootstrap/.../AgentPlatformApplication.java`：加 `@EnableScheduling`。
-7. `agent-admin/.../MysqlDeletionRequestDecider.java`：注释改成「本进程只改状态，真删在用户进程」。
-9. `agent-bootstrap/src/test/java/com/zhu/bootstrap/DataLifecycleE2ETest.java`：真 MySQL + 真 Redis，种一批 PII 行 → 调 `worker.runOnce()` → 断言行消失、审计脱敏、请求 `DONE`。
-10. `agent-access/src/test/java/.../RetentionTargetsTest.java`：4 种类型映射 + 未知类型跳过。
+1. 迁移 `agent-platform/agent-db/src/main/resources/db/migration/V44__data_deletion_execution.sql`（2 列 + 1 索引）。
+2. `agent-app/agent-access/.../application/lifecycle/UserDataPurger.java`：硬删 + 脱敏 + 附件字节 + 知识向量，`dry-run` 与单表上限统一由内部 `step` 拦。
+3. `agent-app/agent-access/.../application/lifecycle/DeletionExecutionWorker.java`：扫 `APPROVED`、抢 `RUNNING`、写 `DONE` / `FAILED`、`@Scheduled` 入口（开关关着空转）。
+4. `agent-app/agent-access/.../application/lifecycle/RetentionSweeper.java` + `RetentionTargets.java`：策略 → 表/时间列映射（纯函数，单测）+ 按 `DELETE` 分批清理。
+5. `agent-app/agent-access/.../application/lifecycle/LifecycleProperties.java` + `config/LifecycleConfig.java`：六个旋钮，默认全关。
+6. `agent-app/agent-bootstrap/.../AgentPlatformApplication.java`：加 `@EnableScheduling`。
+7. `agent-app/agent-admin/.../MysqlDeletionRequestDecider.java`：注释改成「本进程只改状态，真删在用户进程」。
+9. `agent-app/agent-bootstrap/src/test/java/com/zhu/bootstrap/DataLifecycleE2ETest.java`：真 MySQL + 真 Redis，种一批 PII 行 → 调 `worker.runOnce()` → 断言行消失、审计脱敏、请求 `DONE`。
+10. `agent-app/agent-access/src/test/java/.../RetentionTargetsTest.java`：4 种类型映射 + 未知类型跳过。
 11. 用户端：`web/src/platform/privacy/{PrivacyView.vue,deletionStatus.ts,deletionStatus.test.ts}` + `shared/api/deletion-api.ts` + `shared/types/api.types.ts` 两个类型 + 路由与左侧轨入口；`main.css` 补 `--color-warning` / `--color-success` 两个 token。
 12. 配置与文档：`deploy/nacos/agent-bootstrap.yaml` 加 `agentscope.lifecycle` 段；`nacos-allowlist.yml` 加六个键；`README.md` 的「明确不做」与能力表改写；`MigrationCatalogTest` 从 V43 提到 V44（后续 P9/P13 又顺延到 V46）；本文件 + `docs/INDEX.md`。
 
@@ -90,7 +90,7 @@ P0–P5 之后还有一个明显的说不过去的地方：**用户点「删除�
 **修复**：删掉两张幽灵表的两个步骤；脱敏清单改成常量 `ANONYMIZE_TABLES` 并去掉 `approval_record`；
 类注释与「硬删 / 脱敏保留」两段口径同步。步骤顺序与语义未变。
 
-**回归护栏**：新增 `agent-db/src/test/java/com/zhu/db/PurgeTableReferenceTest.java`——不连库，
+**回归护栏**：新增 `agent-platform/agent-db/src/test/java/com/zhu/db/PurgeTableReferenceTest.java`——不连库，
 直接读 `UserDataPurger` 源码里的 SQL 字面量与脱敏清单，与迁移推演出的表集合对照；
 引用到已删表当场红并报出表名（已用「把 `episodic_memory` 临时塞回去」验证过它会红）。
 

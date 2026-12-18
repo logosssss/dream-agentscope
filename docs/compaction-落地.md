@@ -43,7 +43,7 @@
    经 `HarnessAgentRegistry` 回查 Harness（与 Memory 闸相同）；挂在 SafetyGate 之后。  
    测试：`CrisisGatedCompactionMiddlewareTest`。  
 3. **README / 专题收尾** — 已完成  
-   `agent-runtime/README.md` 与 `HarnessAgentFactory` 注释写清：companion 开危机闸 compact；echo 不开；  
+   `agent-core/agent-runtime/README.md` 与 `HarnessAgentFactory` 注释写清：companion 开危机闸 compact；echo 不开；  
    紧急溢出 `compactionHook` 原为已知限制，收口跟踪见 [`compaction-hook-落地.md`](compaction-hook-落地.md)；Tool Result Eviction 见 `docs/tool-result-eviction-落地.md`。
 
 ## 验收要点

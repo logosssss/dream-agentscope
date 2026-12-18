@@ -41,7 +41,7 @@
    挂在 SafetyGate 之后、Compaction 闸之前。  
    测试：`CrisisGatedToolResultEvictionMiddlewareTest`。  
 3. **README / 专题收尾** — 已完成  
-   `agent-runtime/README.md` 与工厂注释写清 companion 开、echo 不开、顺序 Eviction→Compaction；  
+   `agent-core/agent-runtime/README.md` 与工厂注释写清 companion 开、echo 不开、顺序 Eviction→Compaction；  
    `docs/compaction-落地.md` 交叉引用本文。
 
 ## 验收要点

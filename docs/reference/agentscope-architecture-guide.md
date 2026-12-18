@@ -67,7 +67,7 @@ _**<font style="color:#DF2A3F;">在应用启动时定义共享 </font>**_`_**<fo
 
 ```plain
 dream-agentscope
-├── app/
+├── agent-app/
 │   ├── product-app             可运行产品进程
 │   └── admin-app               管理进程（可选）
 │
@@ -2518,13 +2518,13 @@ agentscope:
 ### <font style="color:rgb(15, 17, 21);">1. Maven 多模块总览</font>
 ```yaml
 agentscope-platform/                      (parent pom)
-├── agent-common/        公共基础：异常、常量、通用 DTO、工具
-├── agent-state/         状态层：DDL Repository、状态读写、锁
-├── agent-semantic/      产品域：语义契约、工具目录、权限规则、Prompt
-├── agent-runtime/       执行内核：HarnessAgent 装配、Hook、Toolkit 注册
+├── agent-platform/agent-common/        公共基础：异常、常量、通用 DTO、工具
+├── agent-platform/agent-state/         状态层：DDL Repository、状态读写、锁
+├── agent-platform/agent-semantic/      产品域：语义契约、工具目录、权限规则、Prompt
+├── agent-core/agent-runtime/       执行内核：HarnessAgent 装配、Hook、Toolkit 注册
 ├── agent-audit/         审计横切：事件审计、审批落库、操作审计
-├── agent-access/        接入层：Controller、Channel、AG-UI、鉴权限流
-└── agent-bootstrap/     启动装配：Spring Boot 主类、配置聚合
+├── agent-app/agent-access/        接入层：Controller、Channel、AG-UI、鉴权限流
+└── agent-app/agent-bootstrap/     启动装配：Spring Boot 主类、配置聚合
 ```
 
 **<font style="color:rgb(15, 17, 21);">依赖方向（严格单向，禁止反向）</font>**<font style="color:rgb(15, 17, 21);">：</font>

@@ -111,7 +111,7 @@ jobs:
           problems = []
           total = 0
           for name in names:
-              path = f"agent-bootstrap/target/surefire-reports/TEST-com.zhu.bootstrap.{name}.xml"
+              path = f"agent-app/agent-bootstrap/target/surefire-reports/TEST-com.zhu.bootstrap.{name}.xml"
               try:
                   root = ET.parse(path).getroot()
               except FileNotFoundError:
@@ -137,7 +137,7 @@ jobs:
                   problems.append(name)
           # 整个 bootstrap 用例数也应该在 400 以上；明显偏小说明测试根本没跑（不是 Docker 的问题）。
           all_tests = 0
-          for report in Path("agent-bootstrap/target/surefire-reports").glob("TEST-com.zhu.bootstrap.*.xml"):
+          for report in Path("agent-app/agent-bootstrap/target/surefire-reports").glob("TEST-com.zhu.bootstrap.*.xml"):
               try:
                   all_tests += int(ET.parse(report).getroot().get("tests"))
               except Exception:
@@ -149,7 +149,7 @@ jobs:
 
           # shell 里 docker 可用、JVM 里 Testcontainers 却说不可用——把 JVM 侧看到的原始报错也打出来。
           probe_path = Path(
-              "agent-bootstrap/target/surefire-reports/TEST-com.zhu.bootstrap.DockerProbeTest.xml"
+              "agent-app/agent-bootstrap/target/surefire-reports/TEST-com.zhu.bootstrap.DockerProbeTest.xml"
           )
           try:
               probe_root = ET.parse(probe_path).getroot()

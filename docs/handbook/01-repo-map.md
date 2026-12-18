@@ -11,18 +11,19 @@
 3. [`docs/diagrams/architecture.md`](../diagrams/architecture.md) — 部署拓扑、模块依赖、管理进程边界（图 1～3）  
 4. [根 README — 目录与二次开发入口](../../README.md)（全文扫一遍导航即可）  
 5. 模块 README 包表（先扫标题与「还没有」，不深挖实现）：  
-   - [`agent-bootstrap`](../../agent-bootstrap/README.md)  
-   - [`agent-db`](../../agent-db/README.md)  
-   - [`agent-access`](../../agent-access/README.md)  
-   - [`agent-runtime`](../../agent-runtime/README.md)  
-   - [`agent-semantic`](../../agent-semantic/README.md)  
+   - [`agent-bootstrap`](../../agent-app/agent-bootstrap/README.md)  
+   - [`agent-db`](../../agent-platform/agent-db/README.md)  
+   - [`agent-access`](../../agent-app/agent-access/README.md)  
+   - [`agent-runtime`](../../agent-core/agent-runtime/README.md)  
+   - [`agent-semantic`](../../agent-platform/agent-semantic/README.md)  
    - [`agent-products`](../../agent-products/README.md)（当前 companion）  
-   - [`agent-common`](../../agent-common/README.md)  
-   - [`agent-state`](../../agent-state/README.md)  
-   - [`agent-vector`](../../agent-vector/README.md)  
-   - [`agent-object-store`](../../agent-object-store/README.md)  
-   - [`agent-cache`](../../agent-cache/README.md)  
-   - [`agent-admin`](../../agent-admin/README.md)  
+   - [`agent-common`](../../agent-platform/agent-common/README.md)  
+   - [`agent-state`](../../agent-platform/agent-state/README.md)  
+   - [`agent-vector`](../../agent-platform/agent-vector/README.md)  
+   - [`agent-object-store`](../../agent-platform/agent-object-store/README.md)  
+  - [`agent-cache-api`](../../agent-platform/agent-cache-api/README.md)  
+  - [`agent-cache-redis`](../../agent-platform/agent-cache-redis/README.md)
+  - [`agent-admin`](../../agent-app/agent-admin/README.md)  
 6. 前端入口：[web/README](../../web/README.md)、[web-admin/README](../../web-admin/README.md)  
 7. （可选加深）[`docs/reference/agentscope-architecture-guide.md`](../../docs/reference/agentscope-architecture-guide.md) — 按需翻，不作从 0 唯一入口；含历史草案  
 8. （可选）[`docs/agentscope-landing-review.md`](../agentscope-landing-review.md) — 指南↔现码漂移与「要不要调框架/工程」  

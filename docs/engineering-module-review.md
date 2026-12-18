@@ -36,11 +36,11 @@
 
 | 轴 | 现状 | 债 / 优点 | 证据锚点 | 建议动作 |
 | --- | --- | --- | --- | --- |
-| 模块依赖与 ArchUnit | semantic↛runtime/access；runtime 不碰 semantic 实现；state/vector/object-store 不碰业务；access **除 gateway 外**禁 harness；controller 禁 persistence | **优点**：gateway 白名单已可执行；**债**：approval 仍可碰 core；终态零 AgentScope 在⑤ | [`ArchitectureTest.java`](../agent-bootstrap/src/test/java/com/zhu/bootstrap/ArchitectureTest.java)；[`agent-access/README.md`](../agent-access/README.md) | **①已完成**；全 access 禁 `io.agentscope` 放到防腐⑤ |
-| 进程边界 | 用户 `8080` / 管理 `8100`；admin 不依赖 runtime、access、state、Harness | **优点**：管理面与对话面隔离 | [`agent-admin/README.md`](../agent-admin/README.md)；continue-landing 规则 | **保持** |
+| 模块依赖与 ArchUnit | semantic↛runtime/access；runtime 不碰 semantic 实现；state/vector/object-store 不碰业务；access **除 gateway 外**禁 harness；controller 禁 persistence | **优点**：gateway 白名单已可执行；**债**：approval 仍可碰 core；终态零 AgentScope 在⑤ | [`ArchitectureTest.java`](../agent-app/agent-bootstrap/src/test/java/com/zhu/bootstrap/ArchitectureTest.java)；[`agent-app/agent-access/README.md`](../agent-app/agent-access/README.md) | **①已完成**；全 access 禁 `io.agentscope` 放到防腐⑤ |
+| 进程边界 | 用户 `8080` / 管理 `8100`；admin 不依赖 runtime、access、state、Harness | **优点**：管理面与对话面隔离 | [`agent-app/agent-admin/README.md`](../agent-app/agent-admin/README.md)；continue-landing 规则 | **保持** |
 | access 内聚 | HTTP + 应用端口；AgentScope 类型已下沉 runtime | **已收口**（②+③+⑤） | ArchUnit `ACCESS_MUST_NOT_TOUCH_AGENTSCOPE` | **保持** |
 | 遗留与软退役 | `approval_record` / 审批通知 **已硬删**；Memory 情景/画像 / `api.memory` / 旧 Middleware **已硬删** | **优点**：两处硬删已收口 | [`docs/approval-hard-delete-落地.md`](./approval-hard-delete-落地.md)；[`docs/memory-hard-delete-落地.md`](./memory-hard-delete-落地.md) | 审批与 Memory 硬删 **均已完成** |
-| 测试与文档债 | 单测几乎全在 bootstrap；模块「还没有」段落极长；文档叠层（指南 / 落地 / handbook / 评估） | **债**：改一处行为要在巨型测试包里找；新人难定位 | `agent-bootstrap/src/test/...`；各模块 README「还没有」 | 新测 **工程小改**（下沉）；旧测 **观察**；文档 **只改文档** 渐进 |
+| 测试与文档债 | 单测几乎全在 bootstrap；模块「还没有」段落极长；文档叠层（指南 / 落地 / handbook / 评估） | **债**：改一处行为要在巨型测试包里找；新人难定位 | `agent-app/agent-bootstrap/src/test/...`；各模块 README「还没有」 | 新测 **工程小改**（下沉）；旧测 **观察**；文档 **只改文档** 渐进 |
 
 ---
 

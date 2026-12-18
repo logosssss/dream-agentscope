@@ -19,7 +19,7 @@
 ### 必读链接（有序）
 
 1. [`docs/packaging-落地.md`](../packaging-落地.md)  
-2. [`agent-semantic/README.md`](../../agent-semantic/README.md)、[`agent-runtime/README.md`](../../agent-runtime/README.md) 中与分包相关的说明  
+2. [`agent-platform/agent-semantic/README.md`](../../agent-platform/agent-semantic/README.md)、[`agent-core/agent-runtime/README.md`](../../agent-core/agent-runtime/README.md) 中与分包相关的说明  
 
 ### 要搞清的问题
 
@@ -65,7 +65,7 @@
 ### 必读链接（有序）
 
 1. [`docs/api-channel-落地.md`](../api-channel-落地.md)  
-2. [`agent-access/README.md`](../../agent-access/README.md) 中 API 路径说明  
+2. [`agent-app/agent-access/README.md`](../../agent-app/agent-access/README.md) 中 API 路径说明  
 3. [`web/README.md`](../../web/README.md) — `/api-console`  
 
 ### 要搞清的问题
@@ -113,7 +113,7 @@
 
 1. [`docs/permission-gate-落地.md`](../permission-gate-落地.md)  
 2. [`docs/approval-hard-delete-落地.md`](../approval-hard-delete-落地.md)  
-3. [`agent-access/README.md`](../../agent-access/README.md) — approvals / PendingAsk  
+3. [`agent-app/agent-access/README.md`](../../agent-app/agent-access/README.md) — approvals / PendingAsk  
 
 ### 要搞清的问题
 
@@ -137,8 +137,8 @@
 
 1. [`docs/memory-longterm-落地.md`](../memory-longterm-落地.md)  
 2. [`docs/memory-hard-delete-落地.md`](../memory-hard-delete-落地.md)  
-3. [`agent-access/README.md`](../../agent-access/README.md) 记忆相关段落  
-4. [`agent-state/README.md`](../../agent-state/README.md) — Flyway / 已 DROP 说明  
+3. [`agent-app/agent-access/README.md`](../../agent-app/agent-access/README.md) 记忆相关段落  
+4. [`agent-platform/agent-state/README.md`](../../agent-platform/agent-state/README.md) — Flyway / 已 DROP 说明  
 
 ### 要搞清的问题
 
@@ -339,7 +339,7 @@ MCP 服务器清单可进业务配置；不做 MCP 服务发现；密钥不进 N
 ### 必读链接（有序）
 
 1. [`docs/wakeup-落地.md`](../wakeup-落地.md)  
-2. [`agent-access/README.md`](../../agent-access/README.md) — WakeupController  
+2. [`agent-app/agent-access/README.md`](../../agent-app/agent-access/README.md) — WakeupController  
 
 ### 要搞清的问题
 

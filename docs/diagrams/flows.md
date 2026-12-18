@@ -1,6 +1,6 @@
 # 流程图（4～8）
 
-结论权威：现码 / [`agent-access/README.md`](../../agent-access/README.md) / [`docs/permission-gate-落地.md`](../permission-gate-落地.md) 等。索引见 [README.md](./README.md)。
+结论权威：现码 / [`agent-app/agent-access/README.md`](../../agent-app/agent-access/README.md) / [`docs/permission-gate-落地.md`](../permission-gate-落地.md) 等。索引见 [README.md](./README.md)。
 
 ## 4. 登录 → Bearer → 对话准入
 

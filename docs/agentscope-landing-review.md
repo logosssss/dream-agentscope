@@ -37,9 +37,9 @@
 | --- | --- | --- | --- | --- |
 | 隔离与多租户 | **仓+** Bearer 登录会话定身份；租户门；工作区 USER 隔离 | **框+** `RuntimeContext` / 命名空间与产品门对齐 | 根 README；`AccessIdentityFilter`；`HarnessAgentFactory` RemoteFilesystem USER | **保持** |
 | 执行生命周期 | **仓+** Channel Gateway + WEB/API 分入口；流式 SSE；ASK 续跑 | **框+** Harness Gateway/ChatUi；**框−** CompactionHook 与危机闸无法干净拆开 | `ChannelGateway`；`docs/permission-gate-落地.md`；`docs/compaction-hook-落地.md` | Hook：**观察**；其余：**保持** |
-| 状态与存储边界 | **仓+** Agent 状态 MySQL `DistributedStore`；Redis 只做会话/额度/占锁 | **框+** 按组件装配 State/Base/Snapshot/Guard；Flyway 管 DDL | `DistributedStoreConfig`；`agent-state/README`；`agent-runtime/README` | **保持** |
+| 状态与存储边界 | **仓+** Agent 状态 MySQL `DistributedStore`；Redis 只做会话/额度/占锁 | **框+** 按组件装配 State/Base/Snapshot/Guard；Flyway 管 DDL | `DistributedStoreConfig`；`agent-platform/agent-state/README`；`agent-core/agent-runtime/README` | **保持** |
 | 工具 / 权限 | **仓+** 产品条件闸 + 框架 Gate；目录工具；默认可复现的关闭项显式 `disable*` | **框+** PermissionContext BYPASS+规则；**框−** 动态 Skills/Subagent 默认开须显式关（易漏） | `PermissionContextFactory`；`ApprovalMiddleware`；`HarnessAgentFactory` 注释 | **保持**；工厂注释已提醒 → 文档已够 |
-| 可观测与成本 | **仓+** 日额度/token/费用/并发；运行与步骤落库；Redis 失败硬失败 | 框架 OTel 可用；计费在产品侧 | `QuotaGuard`；`agent-access/README` 额度段；`docs/release-gate.md` | **保持** |
+| 可观测与成本 | **仓+** 日额度/token/费用/并发；运行与步骤落库；Redis 失败硬失败 | 框架 OTel 可用；计费在产品侧 | `QuotaGuard`；`agent-app/agent-access/README` 额度段；`docs/release-gate.md` | **保持** |
 | 扩展面 | **仓+** API Channel 已收口；MCP/Sandbox/Wakeup/Curator **默认关** | **框+** 真挂第二 Channel；**刻意不做** Remote/mq/MCP 发现 | `docs/api-channel-落地.md` 等 | 扩展面见第三节 **观察** |
 
 ---
@@ -79,7 +79,7 @@
 
 | # | 主题 | 指南摘句（或专题旧句） | 现码 / 现口径 | 建议 |
 | --- | --- | --- | --- | --- |
-| D1 | 接入层边界 | 「接入层…**不碰 AgentScope 类型**」 | `agent-access` 的 Gateway/Channel/Wakeup/PendingAsk 大量 `io.agentscope.*`（Channel 适配在接入层是现产品形态） | **已注**（`agent-access/README` gateway 行）；防腐层仍非 P0 |
+| D1 | 接入层边界 | 「接入层…**不碰 AgentScope 类型**」 | `agent-access` 的 Gateway/Channel/Wakeup/PendingAsk 大量 `io.agentscope.*`（Channel 适配在接入层是现产品形态） | **已注**（`agent-app/agent-access/README` gateway 行）；防腐层仍非 P0 |
 | D2 | Redis 与主链路 | 「**Redis 故障不影响 Agent 主链路**（额度接口降级，缓存穿透到 MySQL）」 | 额度/占锁 Redis 失败 → **HTTP 503**，不改走内存/MySQL | **已注**（根 README 环境表） |
 | D3 | Channel 白名单 | `docs/channel-gateway-落地.md` 仍写 Builder「名单必须**恰好 chatui**」 | 现码白名单 `{chatui, api}`；`docs/api-channel-落地.md` 已收口 | **已注**（channel-gateway 文首修订框） |
 | D4 | MQ | 指南：「RocketMQ **接口先行，实现后补**」 | **不引入** RocketMQ；`mode=mq` **启动失败** | **已注**（根 README 深入阅读） |

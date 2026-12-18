@@ -36,11 +36,11 @@
 
 ## 改动
 
-1. `agent-common/.../util/UtcTimes.java`（新）：唯一入口，附「为什么不散着写」的注释。
+1. `agent-platform/agent-common/.../util/UtcTimes.java`（新）：唯一入口，附「为什么不散着写」的注释。
 2. 17 个业务类把 `LocalDateTime.now(…)` / `Instant.now()` 换成 `UtcTimes`（access / admin / runtime / state / docs）。
-3. `agent-ops/.../schedule/ScheduleTimes.java`：`nextFireAt` / `nextCron` 收时区；新增 `zone(String)`。
-4. `agent-access/.../config/ScheduleProperties.java`：新增 `zone`；`TaskScheduleFirer` 按它解释 cron。
-5. `agent-admin/.../schedule/MysqlTaskScheduleCatalog.java`：注入 `agentscope.schedule.zone`，登记与恢复两处都传时区。
+3. `agent-platform/agent-ops/.../schedule/ScheduleTimes.java`：`nextFireAt` / `nextCron` 收时区；新增 `zone(String)`。
+4. `agent-app/agent-access/.../config/ScheduleProperties.java`：新增 `zone`；`TaskScheduleFirer` 按它解释 cron。
+5. `agent-app/agent-admin/.../schedule/MysqlTaskScheduleCatalog.java`：注入 `agentscope.schedule.zone`，登记与恢复两处都传时区。
 6. 两个 `nacos-allowlist.yml` 加 `agentscope.schedule.zone`；`deploy/nacos/agent-bootstrap.yaml` 默认 `Asia/Shanghai`。
 7. 测试：`UtcClockGuardTest`（含「探针会被抓到」的验证）、`ScheduleTimesTest` 增加时区换算与默认时区兜底、`NacosAdminAllowlistTest`（顺带给以前无人加载的管理端白名单加一道解析护栏）、调度相关用例改用 UTC 基准。
 

@@ -1,4 +1,4 @@
-﻿# 管理端登录落地（admin 进程）
+# 管理端登录落地（admin 进程）
 
 > 背景：现网 `/ops/` 与 `/api/admin/` 由 Nginx **代填** `X-Caller-Token`（见 `deploy/nginx/dream-saas-ops.conf.example`），
 > 后端那道令牌校验对"任何能访问域名的人"等于没开。本文记录把身份补回应用层的做法。
@@ -15,7 +15,7 @@
 
 ## 二、数据库
 
-`agent-db/src/main/resources/db/migration/V51__admin_user.sql`：
+`agent-platform/agent-db/src/main/resources/db/migration/V51__admin_user.sql`：
 
 - `admin_user`：`username` 唯一、`password_hash`（`pbkdf2$迭代$盐$哈希`）、`role`、`enabled`、`must_change_password`、`last_login_at`
 - `admin_session`：`token_hash`（SHA-256，**不存明文**）、`user_id`、`client_ip`、`expires_at`、`revoked`
@@ -100,12 +100,12 @@ cd web-admin; pnpm run build
 1. **迁移版本撞号**：新迁移最初命名为 `V29__admin_user.sql`，而仓库里已经有 `V29__attachment.sql`。
    Flyway 抛 `Found more than one migration with version 29`，用户进程启动即失败（8093 全站不可用）。
    修正：改名为 `V51__admin_user.sql`（当时最高版本是 V50）。
-2. **改名后仍然失败**：`agent-db/target/classes/db/migration` 里残留旧的 `V29__admin_user.sql`，
+2. **改名后仍然失败**：`agent-platform/agent-db/target/classes/db/migration` 里残留旧的 `V29__admin_user.sql`，
    Maven 打包只增量复制、不删旧文件，jar 里同时带 V29 与 V51 → 同样的报错。
    修正：删掉 target 里的残留（或 `mvn clean`）后重新打包。
 3. **上线前自检**：新增 `deploy/scripts/check-jar-migrations.py`，上传前跑一次，确认迁移版本唯一：
 
-   `python deploy/scripts/check-jar-migrations.py agent-bootstrap/target/agent-bootstrap-0.1.0-SNAPSHOT.jar`
+   `python deploy/scripts/check-jar-migrations.py agent-app/agent-bootstrap/target/agent-bootstrap-0.1.0-SNAPSHOT.jar`
 
 4. **回滚路径（已验证两次，约 60 秒恢复）**：
 

@@ -17,7 +17,7 @@
 | 边界值 | `1` 合法（只拒 `< 1`）——最小可用配置不该被当成非法 |
 | 与 `compilePermissions` 的分工 | 权限规则在 `rebind()` 里已有同款「立刻编译一遍」的写法，P4 只是给 runtime 属性补上对等的一条 |
 | 文档索引 | 新增 [`docs/INDEX.md`](./INDEX.md)：按「工程调整 / 能力落地 / 门禁 / 手册图册教程 / 参考长文」分组 |
-| 链接检查 | `agent-bootstrap/src/test/java/com/zhu/bootstrap/DocsLinkTest.java`：扫根 `README.md`、`docs/**/*.md`、各模块 `README.md`，相对链接必须命中真实文件 |
+| 链接检查 | `agent-app/agent-bootstrap/src/test/java/com/zhu/bootstrap/DocsLinkTest.java`：扫根 `README.md`、`docs/**/*.md`、各模块 `README.md`，相对链接必须命中真实文件 |
 | 参考长文归位 | `doc/` 三份参考长文 → `docs/reference/`，文件名去序号与空格（`agentscope-architecture-guide.md`、`frontend-engineering-plan.md`、`product-rag-landing.md`） |
 | 迁移方式 | `git mv` 保留历史；旧链接（`./doc/...`、`../doc/...`、`../../doc/...`）逐处改写 |
 
@@ -33,10 +33,10 @@
 
 ## 改动
 
-1. `agent-runtime/src/main/java/com/zhu/runtime/config/AgentRuntimeProperties.java`：新增 `public void validate()`（javadoc 说明「语法合法但语义非法」的推送场景）。
-2. `agent-bootstrap/src/main/java/com/zhu/bootstrap/nacos/NacosBusinessConfigWatcher.java`：`rebind()` 里 `binder.bind("agentscope.runtime", ...)` 之后加 `runtime.validate();`（注释说明坏配置在这里被拒、外层回滚）。
-3. `agent-runtime/src/test/java/com/zhu/runtime/config/AgentRuntimePropertiesTest.java`：6 例——默认值通过、空 `model` 拒、空 `agent-id` 拒、`max-iters=0` 拒、`timeout-seconds=0` 拒、边界值 `1` 通过。
-4. `agent-bootstrap/src/test/java/com/zhu/bootstrap/DocsLinkTest.java`：仓库根定位（向上找含 `<modules>` 的 `pom.xml`）+ 相对链接解析 + 示例写法（通配符、`$`、`<`）跳过。
+1. `agent-core/agent-runtime/src/main/java/com/zhu/runtime/config/AgentRuntimeProperties.java`：新增 `public void validate()`（javadoc 说明「语法合法但语义非法」的推送场景）。
+2. `agent-app/agent-bootstrap/src/main/java/com/zhu/bootstrap/nacos/NacosBusinessConfigWatcher.java`：`rebind()` 里 `binder.bind("agentscope.runtime", ...)` 之后加 `runtime.validate();`（注释说明坏配置在这里被拒、外层回滚）。
+3. `agent-core/agent-runtime/src/test/java/com/zhu/runtime/config/AgentRuntimePropertiesTest.java`：6 例——默认值通过、空 `model` 拒、空 `agent-id` 拒、`max-iters=0` 拒、`timeout-seconds=0` 拒、边界值 `1` 通过。
+4. `agent-app/agent-bootstrap/src/test/java/com/zhu/bootstrap/DocsLinkTest.java`：仓库根定位（向上找含 `<modules>` 的 `pom.xml`）+ 相对链接解析 + 示例写法（通配符、`$`、`<`）跳过。
 5. `docs/INDEX.md`：新建，五组导航 + 「怎么加文档」三条。
 6. `docs/reference/`：三份参考长文归位并改 ASCII 文件名；同步改 `README.md:371-372`、`docs/agentscope-landing-review.md:5`、`docs/handbook/01-repo-map.md:27`、`docs/handbook/05-admin-frontend-deploy.md:14` 的链接。
 7. `docs/engineering-p1-readmodel-落地.md`、`docs/engineering-p2-product-module-落地.md`：补 `状态：**已完成**` 行（P2 标题也从「进行中」改「已完成」），与 P3/P4 同格式。
@@ -46,8 +46,8 @@
 
 | 验收项 | 结果 |
 | --- | --- |
-| `mvn -B -ntp -Pstrict -pl agent-runtime -am -Dtest=AgentRuntimePropertiesTest test` | 6 例通过（0.125s），`agent-runtime` 模块 5.6s |
-| `mvn -B -ntp -Pstrict -pl agent-bootstrap -am -Dtest=DocsLinkTest test` | 1 例通过（0.145s），全仓相对链接 0 broken |
+| `mvn -B -ntp -Pstrict -pl :agent-runtime -am -Dtest=AgentRuntimePropertiesTest test` | 6 例通过（0.125s），`agent-runtime` 模块 5.6s |
+| `mvn -B -ntp -Pstrict -pl :agent-bootstrap -am -Dtest=DocsLinkTest test` | 1 例通过（0.145s），全仓相对链接 0 broken |
 | `mvn -B -ntp -Pstrict test "-Dtest=!OssObjectStoreTest" "-Dsurefire.failIfNoSpecifiedTests=false"` | 521 例，0 失败 0 错误（P3 的 514 + 本项目 7） |
 | `mvn -B -ntp -Pstrict verify "-Dtest=!OssObjectStoreTest" "-Dsurefire.failIfNoSpecifiedTests=false"` | BUILD SUCCESS（18 个 reactor 项，含 `agent-bootstrap` 的 spring-boot repackage） |
 

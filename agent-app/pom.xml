@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.zhu</groupId>
+        <artifactId>dream-agentscope</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+    <!--
+      接入与装配层：两个进程入口（用户进程 bootstrap、管理进程 admin）与用户侧接入 access。
+      可以依赖 platform / core / products；反向不行。
+    -->
+    <artifactId>agent-app</artifactId>
+    <packaging>pom</packaging>
+    <name>agent-app</name>
+
+    <modules>
+        <module>agent-access</module>
+        <module>agent-admin</module>
+        <module>agent-bootstrap</module>
+    </modules>
+</project>

@@ -2,11 +2,11 @@
 """部署前自检：fat jar 内嵌 agent-db 的 Flyway 迁移版本是否唯一、最新版本是多少。
 
 用法（仓库根目录）:
-    python deploy/scripts/check-jar-migrations.py agent-bootstrap/target/agent-bootstrap-0.1.0-SNAPSHOT.jar
+    python deploy/scripts/check-jar-migrations.py agent-app/agent-bootstrap/target/agent-bootstrap-0.1.0-SNAPSHOT.jar
 
 为什么要这个脚本：2026-12-02 上线时新迁移用了 V29，与仓库已有的 V29__attachment.sql 撞号，
 Flyway 直接抛 "Found more than one migration with version 29"，用户进程起不来（两次回滚）。
-改名后仍然失败——`agent-db/target/classes` 里残留旧的 V29 文件，mvn 打包不清理，
+改名后仍然失败——`agent-platform/agent-db/target/classes` 里残留旧的 V29 文件，mvn 打包不清理，
 jar 里同时存在两份 V29。这个脚本就是用来在上传前拦住这两类问题。
 """
 import io

@@ -162,8 +162,22 @@
 | 二期读穿 | audit ACTIVE 门 / 额度上限：失败 **直查 MySQL**；TTL 30s/60s + 写删键 |
 | 二期原语 | `RateLimiter` / `BloomFilter` 已进 api+redis；**未接**业务额度公式 |
 
-图册：[`docs/diagrams/architecture.md`](diagrams/architecture.md) 图 2。模块说明：[`agent-cache/README.md`](../agent-cache/README.md)。
+图册：[`docs/diagrams/architecture.md`](diagrams/architecture.md) 图 2。模块说明：[`agent-platform/README.md`](../agent-platform/README.md)。
 
+## 模块分层（2026-12）
+
+根 `pom.xml` 只列四个组 POM，组 POM 做真父 POM；groupId / artifactId / version 全部不变，只改路径与父链。
+依赖只能从上层指下层：`agent-app → agent-products → agent-core → agent-platform`（`ArchitectureTest` 的三条四层规则守着）。
+
+| 组 | artifactId | 模块 |
+| --- | --- | --- |
+| `agent-platform/` | `agent-platform` | common、readmodel、db、vector、object-store、cache-api、cache-redis、state、semantic、product-api、ops、test-support |
+| `agent-core/` | `agent-core` | runtime、docs |
+| `agent-products/` | `agent-products` | product-companion、product-docs（原 `agent-products` 聚合器由本组 POM 接替） |
+| `agent-app/` | `agent-app` | access、admin、bootstrap |
+
+- 原 `agent-cache` 聚合器已删除，`agent-cache-api` / `agent-cache-redis` 拍平进 `agent-platform/`。
+- 构建命令的 `-pl` 改用 artifactId 形式：`mvn -pl :agent-bootstrap -am ...`（旧写法 `-pl agent-bootstrap` 是路径，随目录变化失效）。
 ## 状态
 
 grill 已结束（含 ⑪ 二次收口）。规范、顺序与 admin / ⑪a～⑪c 域表定稿。  

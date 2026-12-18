@@ -32,9 +32,9 @@
 ## 改动
 
 1. 父 pom 无需加版本（Boot BOM 管 micrometer/actuator）。
-2. `agent-runtime/pom.xml`：`micrometer-core`。
-3. `agent-bootstrap/pom.xml`、`agent-admin/pom.xml`：actuator + prometheus registry。
-4. `agent-runtime/.../application/metrics/TurnMetrics.java`（新）：两个埋点 + 空转；标签常量。
+2. `agent-core/agent-runtime/pom.xml`：`micrometer-core`。
+3. `agent-app/agent-bootstrap/pom.xml`、`agent-app/agent-admin/pom.xml`：actuator + prometheus registry。
+4. `agent-core/agent-runtime/.../application/metrics/TurnMetrics.java`（新）：两个埋点 + 空转；标签常量。
 5. `AuditUsageMeter`：第四个参数（`@Nullable TurnMetrics`），保留三参构造给单测；记账最后一步记指标。
 6. `ChannelGateway`：注入 `TurnMetrics`，同步两入口包 try/catch，流式两入口 `doFinally` 按 `SignalType` 判结局。
 7. 两个 `application.yml`：`management.server.address/port` 与暴露清单。

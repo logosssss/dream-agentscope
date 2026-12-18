@@ -43,7 +43,7 @@
 | 检查 | 结果 |
 | --- | --- |
 | `mvn -B -ntp -Pstrict -DskipTests compile` | 通过（18 个模块，含新 `agent-product-api`） |
-| `mvn -B -ntp -Pstrict -pl agent-bootstrap -am -Dtest=ArchitectureTest test` | 2 个用例通过（含新契约规则） |
+| `mvn -B -ntp -Pstrict -pl :agent-bootstrap -am -Dtest=ArchitectureTest test` | 2 个用例通过（含新契约规则） |
 | `mvn -B -ntp -Pstrict test "-Dtest=!OssObjectStoreTest"` | **430 个用例，0 失败 0 错误** |
 | `ProductModuleRegistryTest` | 6 个用例通过（单 main / 缺 main / 多 main / 重复 id / 占 echo / 空集合） |
 | 契约残留扫描 | `ResidentAgentBinding`、`PlatformSemanticProvider` 在 `src/` 已无引用 |
@@ -52,7 +52,7 @@
 ## 仍未做 / 已知残留
 
 1. 前端 registry（`web/src/platform/registry/index.ts` 的三行手写 `agentList`）与后端 `ProductModule.agentId()` 没有自动对齐；等 X1 打开时再一起做。
-2. `docs/diagrams/architecture.md` 的模块图已加入 `agent-product-api` / `agent-readmodel` 节点与依赖边；`docs/packaging-落地.md`、`agent-bootstrap/README.md`、`README.md` 的缝描述已同步。
+2. `docs/diagrams/architecture.md` 的模块图已加入 `agent-product-api` / `agent-readmodel` 节点与依赖边；`docs/packaging-落地.md`、`agent-app/agent-bootstrap/README.md`、`README.md` 的缝描述已同步。
 3. `agent-access` 的 API 通道目前只有探针级测试覆盖（`unknown agentId` 走的是 `ProductModuleRegistry.find` 的单测），没有 HTTP 层用例。
 4. `agent-product-api` 没有测试：契约是纯接口，行为由 `ProductModuleRegistryTest` 与 `CompanionSemanticsTest` 覆盖。
 

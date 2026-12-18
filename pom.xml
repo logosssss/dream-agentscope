@@ -18,23 +18,10 @@
     <name>dream-agentscope</name>
 
     <modules>
-        <module>agent-common</module>
-        <module>agent-readmodel</module>
-        <module>agent-ops</module>
-        <module>agent-db</module>
-        <module>agent-vector</module>
-        <module>agent-docs</module>
-        <module>agent-object-store</module>
-        <module>agent-cache</module>
-        <module>agent-state</module>
-        <module>agent-semantic</module>
-        <module>agent-product-api</module>
-        <module>agent-runtime</module>
+        <module>agent-platform</module>
+        <module>agent-core</module>
         <module>agent-products</module>
-        <module>agent-access</module>
-        <module>agent-admin</module>
-        <module>agent-bootstrap</module>
-        <module>agent-test-support</module>
+        <module>agent-app</module>
     </modules>
 
     <properties>

@@ -40,18 +40,18 @@ P9 让调度表真的按时触发，但触发出去的任务只有 `DOCUMENT_IND
 
 ## 改动
 
-1. `agent-runtime/src/main/java/com/zhu/runtime/task/handle/AgentTaskExecutor.java`（新）：`type()` + `execute(AgentTask)`。
-2. `agent-runtime/src/main/java/com/zhu/runtime/task/handle/TaskPayload.java`（新）：`text` / `number` / `bounded`。
-3. `agent-runtime/src/main/java/com/zhu/runtime/task/handle/DispatchingAgentTaskHandler.java`：改为按类型表分发；构造时校验空白与重复。
-4. `agent-runtime/src/main/java/com/zhu/runtime/task/handle/DocumentIndexExecutor.java`：实现端口，`execute` 委托 `index`；payload 取值改用 `TaskPayload`。
-5. `agent-access/src/main/java/com/zhu/access/application/task/KnowledgeBackfillExecutor.java`（新）：`BACKFILL`。
-6. `agent-access/src/main/java/com/zhu/access/application/task/UsageReportExecutor.java`（新）：`REPORT`。
-7. `agent-access/src/main/java/com/zhu/access/application/task/RetentionBatchExecutor.java`（新）：`BATCH`。
+1. `agent-core/agent-runtime/src/main/java/com/zhu/runtime/task/handle/AgentTaskExecutor.java`（新）：`type()` + `execute(AgentTask)`。
+2. `agent-core/agent-runtime/src/main/java/com/zhu/runtime/task/handle/TaskPayload.java`（新）：`text` / `number` / `bounded`。
+3. `agent-core/agent-runtime/src/main/java/com/zhu/runtime/task/handle/DispatchingAgentTaskHandler.java`：改为按类型表分发；构造时校验空白与重复。
+4. `agent-core/agent-runtime/src/main/java/com/zhu/runtime/task/handle/DocumentIndexExecutor.java`：实现端口，`execute` 委托 `index`；payload 取值改用 `TaskPayload`。
+5. `agent-app/agent-access/src/main/java/com/zhu/access/application/task/KnowledgeBackfillExecutor.java`（新）：`BACKFILL`。
+6. `agent-app/agent-access/src/main/java/com/zhu/access/application/task/UsageReportExecutor.java`（新）：`REPORT`。
+7. `agent-app/agent-access/src/main/java/com/zhu/access/application/task/RetentionBatchExecutor.java`（新）：`BATCH`。
 8. 测试：`agent-runtime` 的 `DispatchingAgentTaskHandlerTest`（4 例：命中执行、未知只审计、重复类型启动失败、空白类型启动失败）；
    `agent-access` 的 `KnowledgeBackfillExecutorTest`（3 例）、`UsageReportExecutorTest`（2 例）、`RetentionBatchExecutorTest`（2 例）；
    `agent-bootstrap` 的 `DispatchingAgentTaskHandlerTest` 改为按 `execute` 断言（构造时 `type()` 会被读一次，不能断言「零交互」）。
 9. 文档：`README.md` 的能力表与「明确不做」、`docs/INDEX.md`、`docs/engineering-p9-schedule-落地.md` 的下一步、
-   `agent-access/README.md` 的任务段。
+   `agent-app/agent-access/README.md` 的任务段。
 
 ## 验收实测
 

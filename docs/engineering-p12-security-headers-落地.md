@@ -38,14 +38,14 @@
 
 ## 改动
 
-1. 新增 `agent-access/src/main/java/com/zhu/access/infrastructure/security/HttpSecurityHeadersFilter.java`：
+1. 新增 `agent-app/agent-access/src/main/java/com/zhu/access/infrastructure/security/HttpSecurityHeadersFilter.java`：
    `@Component @Order(Ordered.HIGHEST_PRECEDENCE)`，`OncePerRequestFilter`，设置
    `X-Content-Type-Options: nosniff`、`X-Frame-Options: DENY`、`Referrer-Policy: strict-origin-when-cross-origin`、
    `Content-Security-Policy`（`API_CSP`），`/api` 前缀再加 `Cache-Control: no-store`。
-2. 新增 `agent-access/src/main/java/com/zhu/access/infrastructure/security/RequestPaths.java`：
+2. 新增 `agent-app/agent-access/src/main/java/com/zhu/access/infrastructure/security/RequestPaths.java`：
    `of(request)`（去 context path 的路径）与 `isApi(path)`；`CallerTokenFilter` 改为复用，避免两处各写一份路径判断。
 3. `CallerTokenFilter` 的 `@Order` 改 `HIGHEST_PRECEDENCE + 1`、`WakeupTokenFilter` 改 `+ 2`（顺序理由写在过滤器 javadoc 里）。
-4. 新增 `agent-access/src/test/java/com/zhu/access/infrastructure/security/HttpSecurityHeadersFilterTest.java`：4 例
+4. 新增 `agent-app/agent-access/src/test/java/com/zhu/access/infrastructure/security/HttpSecurityHeadersFilterTest.java`：4 例
    （接口路径五个头 + `no-store`；探活四个头但无 `no-store`；链路继续往下走；三个过滤器的顺序关系）。
 5. `deploy/nginx/dream-saas.com.conf.example`：server 级只放 HSTS；`location /` 里重复 HSTS 并补齐
    `nosniff` / `X-Frame-Options` / `Referrer-Policy` / 页面 CSP；注释写明「location 里一旦有 `add_header` 就不再继承 server 级」，
@@ -57,8 +57,8 @@
 
 | 项 | 命令 | 结果 |
 | --- | --- | --- |
-| 编译 | `mvn -B -ntp -Pstrict -pl agent-access -am -DskipTests compile` | BUILD SUCCESS |
-| 新增单测 | `mvn -B -ntp -Pstrict -pl agent-access -am -Dtest=HttpSecurityHeadersFilterTest …` | Tests run: 4, 0 失败 |
+| 编译 | `mvn -B -ntp -Pstrict -pl :agent-access -am -DskipTests compile` | BUILD SUCCESS |
+| 新增单测 | `mvn -B -ntp -Pstrict -pl :agent-access -am -Dtest=HttpSecurityHeadersFilterTest …` | Tests run: 4, 0 失败 |
 | 全量 | `mvn -B -ntp -Pstrict verify "-Dtest=!OssObjectStoreTest" "-Dsurefire.failIfNoSpecifiedTests=false"` | 见提交说明 |
 | 页面 CSP | 人工打开线上页面看 console | **未在本机做**（沙箱构建被拦），靠 CI 构建 + 线上首访确认 |
 

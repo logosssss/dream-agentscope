@@ -59,6 +59,7 @@
 | [产品提示词外部化](./prompt-source-落地.md) | 长驻 Agent 的系统提示词装配时读 Nacos，取不到用产品兜底 |
 | [时间口径 UTC](./time-utc-落地.md) | 唯一时钟入口 `UtcTimes`；DATETIME 一律 UTC；cron 按显式时区解释 |
 | [指标](./metrics-落地.md) | actuator + Prometheus，回环独立端口；模型耗时/token 与一轮对话的结局 |
+| [SSE 收口](./sse-lifecycle-落地.md) | 工具步骤记 STARTED、取消兜底摘要、错误回 error 事件、对外事件名脱框架枚举 |
 
 ## 门禁
 
@@ -74,6 +75,7 @@
 | [handbook](./handbook/README.md) | 五篇上手手册：仓库地图、中间件与种子、用户主链路、运行层专题、管理端与前端部署 |
 | [diagrams](./diagrams/README.md) | 架构、链路、扩展、流程四张图 |
 | [tutorial](./tutorial/README.md) | 面向读者的系列长文（含配图与公众号/Html 版本） |
+| [reuse-minimal-agent](./reuse-minimal-agent.md) | 只借 AgentScope 框架能力的最小落法（D+A）与可运行示例 |
 
 ## 参考长文（含历史草案）
 
@@ -87,4 +89,4 @@
 
 1. 新的能力块写 `*-落地.md`，标题下写 `状态：`，结尾写「明确不做」与「后续」。
 2. 在本文加一行链接（分组里挑一个）。
-3. 跑 `./mvnw -pl agent-bootstrap -am -Dtest=DocsLinkTest test`，链接断了当场失败。
+3. 跑 `./mvnw -pl :agent-bootstrap -am -Dtest=DocsLinkTest test`，链接断了当场失败。

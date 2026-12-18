@@ -6,7 +6,7 @@
 
 P1 把「同一张表两份 mapper」收掉了，但读写这些表的**行为**仍各写一份：
 
-- `agent-access/src/main/java/com/zhu/access/application/**` 与 `agent-admin/src/main/java/com/zhu/admin/application/**` 有 **45 个同名类**；
+- `agent-app/agent-access/src/main/java/com/zhu/access/application/**` 与 `agent-app/agent-admin/src/main/java/com/zhu/admin/application/**` 有 **45 个同名类**；
 - 归一包名、`QueryLimits` 类名与 `ReadThroughCache` 类名后逐对比对：**42 对零差异**；
 - 只有删除请求三件套不同（管理端多 `recent(status, limit)` 与执行结果列，是超集）。
 
@@ -36,15 +36,15 @@ P1 把「同一张表两份 mapper」收掉了，但读写这些表的**行为**
 
 ## 改动
 
-1. 新建 `agent-ops/pom.xml`，根 `pom.xml` 的 `<modules>` 与 `dependencyManagement` 各加一条。
+1. 新建 `agent-platform/agent-ops/pom.xml`，根 `pom.xml` 的 `<modules>` 与 `dependencyManagement` 各加一条。
 2. 45 个类迁到 `com.zhu.ops.<域>`，包名、跨类 FQN、两个 support 类名同步改写；同包冗余 import 清掉。
 3. 删除请求三件套以管理端版本为准合并（带 `recent` 与执行列）。
 4. 删除 `agent-access` 与 `agent-admin` 里全部 90 个原件（45 × 2）。
-5. `agent-access/pom.xml`、`agent-admin/pom.xml` 加 `com.zhu:agent-ops`。
+5. `agent-app/agent-access/pom.xml`、`agent-app/agent-admin/pom.xml` 加 `com.zhu:agent-ops`。
 6. 全仓引用改写：`com.zhu.{access,admin}.{api,application}.<域>.<类>` → `com.zhu.ops.<域>.<类>`；同包隐式引用改为显式 import。
-7. `agent-bootstrap/src/test/java/com/zhu/bootstrap/AuditReadThroughCacheTest.java` 改名 `OpsReadThroughCacheTest.java`，类名同步。
+7. `agent-app/agent-bootstrap/src/test/java/com/zhu/bootstrap/AuditReadThroughCacheTest.java` 改名 `OpsReadThroughCacheTest.java`，类名同步。
 8. `ArchitectureTest` 加 `OPS_MUST_NOT_DEPEND_ON_BUSINESS`，断言里加 `com.zhu.ops.tenant.MysqlTenantUserCatalog`、`com.zhu.ops.deletion.DeletionRequestCatalog`、`com.zhu.ops.support.QueryLimits`。
-9. `README.md` 模块表加 `agent-ops` 行；新建 `agent-ops/README.md`；本索引加 P7 行。
+9. `README.md` 模块表加 `agent-ops` 行；新建 `agent-platform/agent-ops/README.md`；本索引加 P7 行。
 
 ## 验收
 
@@ -52,7 +52,7 @@ P1 把「同一张表两份 mapper」收掉了，但读写这些表的**行为**
 | --- | --- |
 | `mvn -B -ntp -Pstrict -DskipTests compile` | BUILD SUCCESS（20 个 reactor 项） |
 | `mvn -B -ntp -Pstrict -DskipTests test-compile` | BUILD SUCCESS |
-| `mvn -B -ntp -Pstrict -pl agent-bootstrap -am -Dtest=ArchitectureTest test` | `Tests run: 2, Failures: 0, Errors: 0` |
+| `mvn -B -ntp -Pstrict -pl :agent-bootstrap -am -Dtest=ArchitectureTest test` | `Tests run: 2, Failures: 0, Errors: 0` |
 | `mvn -B -ntp -Pstrict verify "-Dtest=!OssObjectStoreTest"` | BUILD SUCCESS；agent-bootstrap `Tests run: 434, Failures: 0, Errors: 0, Skipped: 2` |
 | 同名类数量 | access ↔ admin 从 45 → **0**（`agent-ops` 里各一份） |
 

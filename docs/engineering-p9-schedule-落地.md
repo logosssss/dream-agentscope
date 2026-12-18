@@ -38,15 +38,15 @@
 
 ## 改动
 
-1. `agent-db/src/main/resources/db/migration/V45__task_schedule_firing.sql`：加 `tenant_id` / `user_id` / `agent_id` / `last_status` / `fire_count`。
+1. `agent-platform/agent-db/src/main/resources/db/migration/V45__task_schedule_firing.sql`：加 `tenant_id` / `user_id` / `agent_id` / `last_status` / `fire_count`。
 2. readmodel：新增 `entity/schedule/AgentTaskSchedule`、`persistence/schedule/AgentTaskScheduleMapper`（`recent` / `findByScheduleId` / `disableEnabled` / `restoreDisabledWithNext` / `due` / `advance` / `markFired`）与对应 XML；删除 admin 侧同名三件。
-3. `agent-db/src/test/java/com/zhu/db/SchemaContractTest.java`：`READMODEL_OWNED` 加 `agent_task_schedule`（现 16 张表）。
+3. `agent-platform/agent-db/src/test/java/com/zhu/db/SchemaContractTest.java`：`READMODEL_OWNED` 加 `agent_task_schedule`（现 16 张表）。
 4. `agent-ops` 新增 `schedule/ScheduleTimes`（`nextFireAt` / `nextCron` / `requireValidCron`，五段补秒），配 `ScheduleTimesTest`（5 例）。
 5. admin 侧改写：`TaskScheduleSummary` 11 字段、`TaskScheduleCatalog.register` 7 参、`MysqlTaskScheduleCatalog` 登记时算 `next_fire_at`、恢复时重算；`TaskScheduleRequest` 加三字段；`TaskScheduleCatalogTest` 3 例。
 6. access 侧新增触发面：`config/ScheduleProperties`、`config/ScheduleConfig`、`application/schedule/ScheduleQueue`（窄端口）、`MysqlScheduleQueue`、`TaskScheduleFirer`；`TaskScheduleFirerTest` 5 例（发布成功、发布抛错记 FAILED、抢不到跳过、空队列、cron 坏记 FAILED）。
-7. 配置面：`agent-bootstrap/src/main/resources/nacos-allowlist.yml` 加 4 个 key；`deploy/nacos/agent-bootstrap.yaml` 加 `schedule:` 段（默认关）。
+7. 配置面：`agent-app/agent-bootstrap/src/main/resources/nacos-allowlist.yml` 加 4 个 key；`deploy/nacos/agent-bootstrap.yaml` 加 `schedule:` 段（默认关）。
 8. 前端 `web-admin`：`TaskScheduleSummary` 类型加归属与触发字段；`schedule-api.ts` 的 register 加 `tenantId` / `userId` / `agentId`；`SchedulesView.vue` 加三个输入与「下次触发 / 上次触发 / 最近状态」三列。
-9. E2E：`agent-bootstrap/src/test/java/com/zhu/bootstrap/TaskScheduleFiringE2ETest.java`，两条用例（到期触发一次并落任务与审计、紧接着再跑一次为 0）。
+9. E2E：`agent-app/agent-bootstrap/src/test/java/com/zhu/bootstrap/TaskScheduleFiringE2ETest.java`，两条用例（到期触发一次并落任务与审计、紧接着再跑一次为 0）。
 
 ## 验收
 

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.zhu</groupId>
+        <artifactId>dream-agentscope</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+    <!--
+      基础层：通用类型、共用数据形状、存储/向量/对象/状态适配、缓存抽象与运营共用行为。
+      只能被上层依赖，自身不得依赖 core / products / app（见 ArchitectureTest 的四层规则）。
+    -->
+    <artifactId>agent-platform</artifactId>
+    <packaging>pom</packaging>
+    <name>agent-platform</name>
+
+    <modules>
+        <module>agent-common</module>
+        <module>agent-readmodel</module>
+        <module>agent-db</module>
+        <module>agent-vector</module>
+        <module>agent-object-store</module>
+        <module>agent-cache-api</module>
+        <module>agent-cache-redis</module>
+        <module>agent-state</module>
+        <module>agent-semantic</module>
+        <module>agent-product-api</module>
+        <module>agent-ops</module>
+        <module>agent-test-support</module>
+    </modules>
+</project>

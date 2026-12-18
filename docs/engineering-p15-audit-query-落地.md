@@ -34,19 +34,19 @@ P14 让审计行带上了 `run_id` / `session_id`，但管理端当时只有一�
 
 ## 改动
 
-1. `agent-readmodel/src/main/java/com/zhu/readmodel/persistence/event/AgentEventAuditMapper.java`：
+1. `agent-platform/agent-readmodel/src/main/java/com/zhu/readmodel/persistence/event/AgentEventAuditMapper.java`：
    新增 `search(userId, sessionId, runId, limit)`。
-2. `agent-readmodel/src/main/resources/mapper/AgentEventAuditMapper.xml`：新增 `search`，
+2. `agent-platform/agent-readmodel/src/main/resources/mapper/AgentEventAuditMapper.xml`：新增 `search`，
    `<where>` + 三个 `<if>`，`ORDER BY id DESC LIMIT #{limit}`。
-3. `agent-admin/src/main/java/com/zhu/admin/api/event/AuditEventRow.java`：加 `runId`。
-4. `agent-admin/src/main/java/com/zhu/admin/api/event/AuditQuery.java`：加 `default events(...)`。
-5. `agent-admin/src/main/java/com/zhu/admin/application/event/MybatisAuditQuery.java`：
+3. `agent-app/agent-admin/src/main/java/com/zhu/admin/api/event/AuditEventRow.java`：加 `runId`。
+4. `agent-app/agent-admin/src/main/java/com/zhu/admin/api/event/AuditQuery.java`：加 `default events(...)`。
+5. `agent-app/agent-admin/src/main/java/com/zhu/admin/application/event/MybatisAuditQuery.java`：
    `recentEvents` 退化成 `events(null, null, null, limit)`，`events` 做空白转 `null` 与条数收口。
-6. `agent-admin/src/main/java/com/zhu/admin/api/controller/event/AdminAuditController.java`：
+6. `agent-app/agent-admin/src/main/java/com/zhu/admin/api/controller/event/AdminAuditController.java`：
    `GET /api/admin/audits` 增加 `userId` / `sessionId` / `runId` 三个可选参数。
-7. `agent-db/src/main/resources/db/migration/V47__agent_event_audit_run_index.sql`：补索引；
+7. `agent-platform/agent-db/src/main/resources/db/migration/V47__agent_event_audit_run_index.sql`：补索引；
    `MigrationCatalogTest` 改到 V47。
-8. `agent-admin/src/test/java/com/zhu/admin/MybatisAuditQueryTest.java`：3 例（过滤条件下沉、
+8. `agent-app/agent-admin/src/test/java/com/zhu/admin/MybatisAuditQueryTest.java`：3 例（过滤条件下沉、
    空白转 `null` 且条数收口、`recentEvents` 等价于无过滤）。
 9. `web-admin`：`api.types.ts` 加 `AuditEventRow`；`audit-api.ts` 加 `listAuditEvents({runId, sessionId, userId, limit})`；
    `views/AuditsView.vue` 增加「执行事件」页签（三个过滤输入 + 查询 / 清空 + 六列表格）。
@@ -55,7 +55,7 @@ P14 让审计行带上了 `run_id` / `session_id`，但管理端当时只有一�
 
 | 检查 | 结果 |
 |------|------|
-| `mvn -B -ntp -Pstrict -pl agent-admin -am -Dtest=MybatisAuditQueryTest` | 3 例全绿 |
+| `mvn -B -ntp -Pstrict -pl :agent-admin -am -Dtest=MybatisAuditQueryTest` | 3 例全绿 |
 | `web-admin` 的 `pnpm exec vue-tsc -b` | exit 0 |
 | `web-admin` 的 `pnpm lint` | exit 0 |
 | `mvn -B -ntp -Pstrict verify "-Dtest=!OssObjectStoreTest"` | BUILD SUCCESS（bootstrap 454 例 / 0 失败 / 7 跳过，access 43、admin 46、runtime 29、ops 12） |

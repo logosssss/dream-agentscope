@@ -39,7 +39,7 @@
    `configureCommon`：`builder.disableDynamicSkills()`；注释写清工作区默认 skill 仍开、种子不写盘。  
    测试：`DisableDynamicSkillsWiringTest`（源码约定 + frozen / 仓储 / load 工具行为）。  
 3. **README / 专题收尾** — 已完成  
-   `agent-runtime/README.md` 与 `HarnessAgentFactory` 注释写清：动态 skill 已关、工作区默认仍开、无种子；  
+   `agent-core/agent-runtime/README.md` 与 `HarnessAgentFactory` 注释写清：动态 skill 已关、工作区默认仍开、无种子；  
    SkillManage / Curator / Marketplace / Promotion 标另块，本专题不开。
 
 ## 验收要点

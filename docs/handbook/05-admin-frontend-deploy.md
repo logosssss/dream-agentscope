@@ -7,7 +7,7 @@
 ## 必读链接（有序）
 
 1. [`docs/diagrams/architecture.md`](../diagrams/architecture.md) — 管理进程边界（图 3）；[`flows.md`](../diagrams/flows.md) 图 8  
-2. [`agent-admin/README.md`](../../agent-admin/README.md)  
+2. [`agent-app/agent-admin/README.md`](../../agent-app/agent-admin/README.md)  
 3. [根 README — 前端联调（web / web-admin）](../../README.md#前端联调web--web-admin)  
 4. [`web/README.md`](../../web/README.md)  
 5. [`web-admin/README.md`](../../web-admin/README.md)  

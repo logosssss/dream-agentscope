@@ -17,7 +17,7 @@ P0–P4 修的是「结构」：模块边界、单一 owner、闸门顺序、配
 | 项 | 决定 |
 | --- | --- |
 | 容器 | `mysql:8.4` + `redis:7.4-alpine`，用 Testcontainers 起停，不依赖本机中间件 |
-| 位置 | `agent-bootstrap/src/test/java/com/zhu/bootstrap/MySqlRedisE2ETest.java`（端到端要整个进程，放装配模块） |
+| 位置 | `agent-app/agent-bootstrap/src/test/java/com/zhu/bootstrap/MySqlRedisE2ETest.java`（端到端要整个进程，放装配模块） |
 | 开关 | `@Testcontainers(disabledWithoutDocker = true)`：本机无 Docker 时**跳过**而不是失败 |
 | 覆盖 | Flyway 迁移（`flyway_schema_history` ≥ 41 条 success）→ 注册 → `/api/me` → 重新登录 → 附件上传/下载 → `tenant_user` / `login_credential` / `attachment` 落库断言 → 额度接口 |
 | 不覆盖 | 模型调用（`DASHSCOPE_API_KEY` 不在 CI）——对话链路已由 [P8](./engineering-p8-chat-e2e-落地.md) 用执行缝替身补上 |
@@ -36,7 +36,7 @@ P0–P4 修的是「结构」：模块边界、单一 owner、闸门顺序、配
 ## 改动清单
 
 1. 新增 `MySqlRedisE2ETest`（约 180 行）：容器 + `@DynamicPropertySource` 接线 + 一条端到端用例。
-2. `agent-bootstrap/pom.xml` 增加两个 `test` 作用域的 Testcontainers 依赖。
+2. `agent-app/agent-bootstrap/pom.xml` 增加两个 `test` 作用域的 Testcontainers 依赖。
 3. `README.md`「测试与门禁」补一段说明（含「无 Docker 自动跳过」与「不覆盖模型调用」）。
 4. `docs/engineering-p3-testing-落地.md` 的 X1 改成「已由 P5 落地」。
 5. 本文件 + `docs/INDEX.md` 的 P5 行。
@@ -45,7 +45,7 @@ P0–P4 修的是「结构」：模块边界、单一 owner、闸门顺序、配
 
 | 项 | 结果 |
 | --- | --- |
-| 本机（无 Docker）`mvn -Pstrict -pl agent-bootstrap -am -Dtest=MySqlRedisE2ETest test` | `Tests run: 1, Skipped: 1`，**BUILD SUCCESS**（跳过而非失败） |
+| 本机（无 Docker）`mvn -Pstrict -pl :agent-bootstrap -am -Dtest=MySqlRedisE2ETest test` | `Tests run: 1, Skipped: 1`，**BUILD SUCCESS**（跳过而非失败） |
 | 本机 `test-compile` | BUILD SUCCESS（126 个测试源文件编译通过） |
 | CI `verify` job | Ubuntu runner 有 Docker，容器会真起；首次运行结果见 PR 的 Actions 记录 |
 | 全量回归（含本类跳过） | 与 P4 基线一致：`Tests run: 521` 级别全绿 |

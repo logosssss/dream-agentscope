@@ -40,7 +40,7 @@ P8 的端到端只证明了「一轮成功」：注册 → 发一句话 → 运�
 
 ## 改动
 
-1. `agent-bootstrap/src/test/java/com/zhu/bootstrap/MySqlRedisChatE2ETest.java`：
+1. `agent-app/agent-bootstrap/src/test/java/com/zhu/bootstrap/MySqlRedisChatE2ETest.java`：
    - 抽出 `register(accountName)` 与 `chat(token, sessionId, text)` 两个私有助手；
    - `stubModel()` 改用 `doReturn(...).when(gateway).execute(any())` 形式（spy 安全）；
    - 新增 `secondTurnAppendsMessagesAndKeepsFirstTitle()`：两轮、四条气泡、`seq` 连续、标题不被覆盖、轮数累加、额度=2；

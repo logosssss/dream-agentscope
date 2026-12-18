@@ -23,8 +23,8 @@ SessionListService.title(output),
 | 运行摘要 | 新增 `RunSummaries.clip()` | **200**，超长补「…」，换行压空格 |
 
 改动文件：
-- 新增 `agent-access/src/main/java/com/zhu/access/application/chat/run/RunSummaries.java`
-- 修改 `agent-access/src/main/java/com/zhu/access/application/chat/run/TurnRecorder.java`
+- 新增 `agent-app/agent-access/src/main/java/com/zhu/access/application/chat/run/RunSummaries.java`
+- 修改 `agent-app/agent-access/src/main/java/com/zhu/access/application/chat/run/TurnRecorder.java`
 - 新增单测 `RunSummariesTest`（4 条：长文本不再被裁、超长带省略号、正好 200 不加省略号、换行与空值）
 
 > 历史数据不重算：库里那 185 条 40 字符摘要是真的丢了原文，只能靠新写入补上。
@@ -64,8 +64,8 @@ model reply has no usage, run=<runId> model=<model>
 
 ```powershell
 $env:JAVA_HOME="E:\Program Files\Java\jdk-21.0.11"
-.\mvnw.cmd -pl agent-access,agent-runtime -am -DskipTests package
-.\mvnw.cmd -pl agent-access,agent-runtime -am test `
+.\mvnw.cmd -pl :agent-access,:agent-runtime -am -DskipTests package
+.\mvnw.cmd -pl :agent-access,:agent-runtime -am test `
   "-Dtest=RunSummariesTest,TurnRecorderTest,SyncAgentTurnTest" `
   "-Dsurefire.failIfNoSpecifiedTests=false"
 ```

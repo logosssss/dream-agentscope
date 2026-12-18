@@ -11,4 +11,4 @@ $hostName = [System.Environment]::GetEnvironmentVariable("AGENTSCOPE_REDIS_HOST"
 if ([string]::IsNullOrWhiteSpace($hostName)) {
     throw "AGENTSCOPE_REDIS_HOST is empty after loading .env"
 }
-mvn -pl agent-bootstrap -am spring-boot:run
+mvn -pl :agent-bootstrap -am spring-boot:run

@@ -108,4 +108,4 @@ ALTER TABLE agent_run
 | 4 | 选定租户能看到该租户最近的额度流水；未选租户不发这个请求 |
 | 5 | 壳层能看出本进程三项检查是通过还是失败 |
 
-构建从仓库根、JDK 21：`mvn -pl agent-admin -am test`，以及这一块碰到的 `agent-access`、`agent-db` 模块。测试不连接真实 Redis、MySQL、Milvus。前端改动跑 `web-admin` 已有的类型检查。部署另说，不跟规划一起做。
+构建从仓库根、JDK 21：`mvn -pl :agent-admin -am test`，以及这一块碰到的 `agent-access`、`agent-db` 模块。测试不连接真实 Redis、MySQL、Milvus。前端改动跑 `web-admin` 已有的类型检查。部署另说，不跟规划一起做。

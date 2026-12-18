@@ -468,6 +468,20 @@ async function send(overrideText?: string) {
           statusTip.value = tip
           emit('status', tip)
         },
+        onGenerating: () => {
+          // 危机档会先把正文扣住一段时间，给个「正在生成」免得看起来像卡死。
+          if (!statusTip.value) {
+            statusTip.value = '正在生成…'
+          }
+        },
+        onError: (code) => {
+          // 服务端明确报错时保留已经生成的部分，只把原因显示出来。
+          error.value = `生成已中断（${code}）`
+        },
+        onGap: (missing) => {
+          // 帧序号跳号：中间丢了帧，正文可能不完整，提示一句而不是假装没事。
+          statusTip.value = `有 ${missing} 帧没收到，回答可能不完整`
+        },
       },
       abortController.signal,
       props.streamPath,
@@ -477,6 +491,9 @@ async function send(overrideText?: string) {
   } catch (e) {
     if (e instanceof DOMException && e.name === 'AbortError') {
       statusTip.value = '已停止生成'
+    } else if (e instanceof Error && e.name === 'StreamIdleError') {
+      // 连接挂死（模型或网关没再吐字节）与网络错误分开报，已生成的内容保留。
+      error.value = '长时间没有收到数据，已停止生成'
     } else {
       error.value = e instanceof Error ? e.message : '发送失败'
       if (error.value.includes('重新登录')) {

@@ -32,22 +32,22 @@ P2 结束时，`agent-access` 仍然是全仓**唯一没有测试**的业务模�
 
 ## 改动
 
-1. 新增 `agent-access/.../chat/GateChain.java`（`final`、私有构造、`public static ConcurrentGate.Slot enter(...)`）。
-2. 新增 `agent-access/.../chat/QuotaGate.java`、`ConcurrentGate.java`（含嵌套 `Slot`）。
+1. 新增 `agent-app/agent-access/.../chat/GateChain.java`（`final`、私有构造、`public static ConcurrentGate.Slot enter(...)`）。
+2. 新增 `agent-app/agent-access/.../chat/QuotaGate.java`、`ConcurrentGate.java`（含嵌套 `Slot`）。
 3. `QuotaGuard`、`ConcurrentRunGuard` 改成实现对应端口；`Slot` 实现嵌套接口。
 4. `ChatAppService`、`ApiChatAppService` 四个入口改用 `GateChain.enter(...)`；删掉各自的 `requireUser` 与 `RequestIdContext` import。
-5. 新增 `agent-access/src/test/java/com/zhu/access/application/chat/GateChainTest.java`（4 例）。
-6. `agent-access/pom.xml` 加 `spring-boot-starter-test`（test scope），本模块第一次有测试。
+5. 新增 `agent-app/agent-access/src/test/java/com/zhu/access/application/chat/GateChainTest.java`（4 例）。
+6. `agent-app/agent-access/pom.xml` 加 `spring-boot-starter-test`（test scope），本模块第一次有测试。
 7. 新增模块 `agent-test-support`：`src/test/java/com/zhu/testsupport/StubProductModule.java`，根 pom 的 `<modules>` 与 `dependencyManagement` 各加一条；`agent-runtime` / `agent-access` / `agent-bootstrap` 以 `type=test-jar, scope=test` 引用。
 8. `ProductModuleRegistryTest` 的匿名桩换成 `StubProductModule`（6 例不变）。
 9. `ArchitectureTest` 的 `PRODUCT_SEMANTIC_IMPLEMENTED_ONLY_IN_PRODUCTS` 排除 `com.zhu.testsupport..`：替身不是产品实现，但它会被 ArchUnit 扫到。
-10. README 模块表加 `agent-test-support` 行；`agent-access/README.md` 记 `GateChain` 与首个单测。
+10. README 模块表加 `agent-test-support` 行；`agent-app/agent-access/README.md` 记 `GateChain` 与首个单测。
 
 ## 验收实测
 
 | 验收项 | 结果 |
 |--------|------|
-| `mvn -B -ntp -Pstrict -pl agent-access -am test` | BUILD SUCCESS，模块 4 例、4.1s（要求 <30s） |
+| `mvn -B -ntp -Pstrict -pl :agent-access -am test` | BUILD SUCCESS，模块 4 例、4.1s（要求 <30s） |
 | `GateChainTest` | 4 例：顺序、action 透传、未登录拦截、任一闸抛错即停 |
 | `ProductModuleRegistryTest` | 6 例，改用 `StubProductModule` 后不变 |
 | 全量 `mvn -B -ntp -Pstrict test "-Dtest=!OssObjectStoreTest"` | 514 用例，0 失败 0 错误（其中 `agent-bootstrap` 430、`agent-admin` 38） |

@@ -29,7 +29,7 @@ P5 的 E2E 只到「注册 → 登录 → 附件」，**最主的那条路没测
 
 ## 改动
 
-1. 新增 `agent-bootstrap/src/test/java/com/zhu/bootstrap/MySqlRedisChatE2ETest.java`。
+1. 新增 `agent-app/agent-bootstrap/src/test/java/com/zhu/bootstrap/MySqlRedisChatE2ETest.java`。
    - 用例 `oneChatTurnPersistsRunMessagesAndSession()`：注册 → `POST /api/chat`（`sessionId=s-chat-1`、`text=你好`）→ 断言回复与 `runId`。
    - 断言 `agent_run` 有一行 `status=SUCCEEDED`（按 `runId + userId + sessionId` 定位），`GET /api/runs/{id}` 也能读到。
    - 断言 `chat_message` 恰好两条、`seq` 升序、角色是 `user` / `assistant`、正文分别是输入与替身回复。
@@ -42,7 +42,7 @@ P5 的 E2E 只到「注册 → 登录 → 附件」，**最主的那条路没测
 
 | 项 | 结果 |
 | --- | --- |
-| `mvn -B -ntp -Pstrict -pl agent-bootstrap -am -DskipTests test-compile` | BUILD SUCCESS |
+| `mvn -B -ntp -Pstrict -pl :agent-bootstrap -am -DskipTests test-compile` | BUILD SUCCESS |
 | `mvn -B -ntp -Pstrict verify "-Dtest=!OssObjectStoreTest"` | BUILD SUCCESS；该用例在本机跳过（无 Docker），CI 实跑 |
 | `ChatRunTest` / `GateChainTest` / `TenantQuotaTest` 等既有用例 | 未改动，仍全绿 |
 

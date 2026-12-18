@@ -29,7 +29,7 @@ P13 让每一轮带上 `request_id`，P14 让审计行带上 `run_id`，P15 让�
 
 **管理进程在 MySQL 打开时其实起不来。**
 
-- `agent-admin/src/main/resources/application.yml` 里 `agentscope.distributed.mysql.enabled: true`；
+- `agent-app/agent-admin/src/main/resources/application.yml` 里 `agentscope.distributed.mysql.enabled: true`；
 - `AdminMapperConfig` 只 `@MapperScan("com.zhu.admin.infrastructure.persistence")`；
 - `agent-readmodel` 的 `ReadModelMapperConfig`（`@MapperScan("com.zhu.readmodel.persistence")`）在 `com.zhu.readmodel.config` 包，
   **管理进程的组件扫描只到 `com.zhu.admin`，从来没人导入它**；
@@ -39,7 +39,7 @@ P13 让每一轮带上 `request_id`，P14 让审计行带上 `run_id`，P15 让�
 `adminAuditController` → `mybatisAuditQuery` 一路建不起来。只是因为管理端此前很少在 MySQL 打开的情况下被真正启动过，这个缺陷一直没暴露。
 
 修法：`AdminApplication` 的 `@Import` 加上 `ReadModelMapperConfig.class`，并加
-`agent-admin/src/test/java/com/zhu/admin/AdminMySqlWiringTest.java` 守住：
+`agent-app/agent-admin/src/test/java/com/zhu/admin/AdminMySqlWiringTest.java` 守住：
 `@SpringBootTest` 里打开 MySQL 开关、把数据源指向不可达地址（`initialization-fail-timeout=-1`，不连真库），
 断言 `AgentEventAuditMapper` / `AgentRunMapper` / `AuditQuery` 各有 1 个 Bean。
 
@@ -57,7 +57,7 @@ P13 让每一轮带上 `request_id`，P14 让审计行带上 `run_id`，P15 让�
    `api/controller/run/AdminRunController`（`GET /api/admin/runs`、`GET /api/admin/runs/{runId}`）。
 6. `web-admin` 新增 `shared/api/runs-api.ts`、`RunRow` / `RunStepRow` / `RunDetail` 类型、`views/RunsView.vue`、路由 `/runs` 与导航「运行」。
    详情面板把 `agent_run` 的步骤与 `agent_event_audit` 的同一 `run_id` 事件并排显示。
-7. 新测 `agent-admin/src/test/java/com/zhu/admin/MybatisAdminRunQueryTest.java`（3 例）。
+7. 新测 `agent-app/agent-admin/src/test/java/com/zhu/admin/MybatisAdminRunQueryTest.java`（3 例）。
 8. `AdminApplication` 显式导入 `ReadModelMapperConfig`；`AdminMySqlWiringTest` 新增；`TestDependencyDoubles` 改 `@TestConfiguration`。
 
 ## 明确不做
