@@ -1,4 +1,4 @@
-# dream-agentscope 现网一键部署（关卡制，失败即停，零自动重试）
+﻿# dream-agentscope 现网一键部署（关卡制，失败即停，零自动重试）
 # 用法（仓库根目录）:
 #   .\deploy\scripts\agent-deploy.ps1 -Target frontend
 #   .\deploy\scripts\agent-deploy.ps1 -Target user
