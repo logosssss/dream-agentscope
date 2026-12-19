@@ -39,7 +39,9 @@
         <milvus.version>2.6.17</milvus.version>
         <aliyun.oss.version>0.6.1</aliyun.oss.version>
         <aws.sdk.version>2.29.51</aws.sdk.version>
-        <!-- 现网 Nacos Server 3.3.0；BOM 强制对齐，避免被 agentscope-extensions-nacos-prompt 拉回旧传递依赖。 -->
+        <!-- 现网 Nacos Server 3.3.0；nacos-client 统一钉到该版本，避免被传递依赖拉回旧版本。
+             提示词读取直接用 nacos-client 的 AiService；不再使用 agentscope-extensions-nacos-prompt
+             （其 NacosPromptListener 调用 Prompt.render(Map)，nacos-client 3.3.0 没有该方法）。 -->
         <nacos.client.version>3.3.0</nacos.client.version>
         <!-- 与 Spring Boot 3.5.x / spring-data-redis 3.5 对齐的 Redisson 线。 -->
         <redisson.version>3.50.0</redisson.version>

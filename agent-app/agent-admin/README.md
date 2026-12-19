@@ -112,6 +112,7 @@ mvn -pl :agent-admin -am spring-boot:run
 | `POST /api/admin/eval-datasets/{datasetId}/cases` | 给该数据集的 `1.0.0` 追加一条用例。数据集不存在时返回找不到。不执行 |
 | `POST /api/admin/eval-runs` | 为该数据集的 `1.0.0` 登记一次执行，记下用例条数。状态停在 `RUNNING`。不调用模型 |
 | `POST /api/admin/eval-runs/{evalRunId}/score` | 给仍在跑的执行写入通过数和通过率，改成 `SUCCEEDED`。不调用模型。MySQL 关闭时返回不可用 |
+| `GET /api/admin/prompts/status` | 只读 Prompt 状态：管理进程按 `agentscope.nacos.*` 配置直接读 Nacos 当前 latest（4 条纳管键）并按静态规则校验，返回来源/版本/校验/简短错误/代码兜底可用；不返回模板正文，不代表用户进程内存。Nacos 未配置或拉取失败不抛错，显示兜底/失败类别。唯一编辑源是 Nacos 控制台 Prompt 管理，本进程不提供编辑/发布接口。见 `docs/prompt-nacos-落地.md` |
 
 业务接口要带 `X-Caller-Token`，值来自 `AGENTSCOPE_ADMIN_TOKEN`（配置项 `agentscope.admin.token`），和用户进程的 `AGENTSCOPE_CALLER_TOKEN` 分开。不能共用 `agentscope.caller.token`，否则同进程加载的 `AGENTSCOPE_CALLER_TOKEN` 会盖掉管理令牌。没配或对不上时 HTTP 401。存活和就绪不校验。这不是用户登录。
 

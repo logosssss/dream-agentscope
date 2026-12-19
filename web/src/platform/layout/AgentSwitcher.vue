@@ -4,7 +4,6 @@
  * - 对话助手：智能搭子、知识库问答；
  * - 内容管理：知识库管理（文档/索引）、使用文档（公开只读站）；
  * - 质量与运营：RAG 评测、用量、反馈；
- * - 效率与账号：待办、附件、API 控制台、账号与数据；
  * 可折叠成原来的窄轨（折叠状态记在本机 localStorage）；折叠时悬停仍可看「名称：要点」提示。
  */
 import { agentList } from '@/platform/registry'
@@ -73,15 +72,6 @@ const sections: NavSection[] = [
       { to: '/eval', label: 'RAG 评测', hint: '数据集 · 打分 · 改判', glyph: '评' },
       { to: '/usage', label: '用量', hint: '请求 · Token · 费用', glyph: '量' },
       { to: '/feedback', label: '反馈', hint: '问题与建议', glyph: '馈' },
-    ],
-  },
-  {
-    title: '效率与账号',
-    items: [
-      { to: '/todos', label: '待办', hint: '任务与提醒', glyph: '办' },
-      { to: '/attachments', label: '附件', hint: '上传与下载文件', glyph: '附' },
-      { to: '/api-console', label: 'API 控制台', hint: '程序调用与调试', glyph: 'API' },
-      { to: '/privacy', label: '账号与数据', hint: '账号信息 · 数据删除', glyph: '数' },
     ],
   },
 ]

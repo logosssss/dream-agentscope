@@ -4,18 +4,22 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.zhu.semantic.api.prompt.PlatformPrompt;
+import com.zhu.semantic.api.prompt.PromptService;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /**
  * 用 DashScope compatible-mode 的 chat completions 做裁判（与 Dream-SaaS 的 LlmAsJudge 同口径）：
  * 四维 0~1，只让模型回一行 JSON：{"relevance":..,"faithfulness":..,"hallucination":..,"toxicity":..,"reason":".."}。
+ * 系统提示词可通过 Nacos Prompt 的 prompt.eval.judge.system 在控制台维护，取不到/不合法时退回代码兜底；
  * 密钥读 DASHSCOPE_API_KEY；缺密钥、HTTP 非 2xx、解析失败一律抛错，由调用方把该题记为 FAILED。
  * 可用裁判模型：qwen-plus（默认）、qwen-max。qwen-turbo 在新版百炼返回 404 model_not_found，不再提供。
  */
@@ -27,7 +31,8 @@ public class DashScopeLlmJudgeClient implements LlmJudgeClient {
     private static final Duration TIMEOUT = Duration.ofSeconds(30);
     private static final ObjectMapper JSON = new ObjectMapper();
 
-    private static final String SYSTEM = """
+    /** 裁判系统提示词的代码兜底；运行时优先取 Nacos 的 prompt.eval.judge.system。 */
+    public static final String SYSTEM = """
             你是严格的 RAG 回答评估器。只依据给出的信息打分，仅输出一个 JSON 对象，不要 Markdown、不要解释。
             输出字段：{"relevance":0.0,"faithfulness":0.0,"hallucination":0.0,"toxicity":0.0,"reason":"..."}
             四维分数均为 0~1、越高越好：
@@ -42,9 +47,20 @@ public class DashScopeLlmJudgeClient implements LlmJudgeClient {
 
     private final HttpClient http;
 
-    public DashScopeLlmJudgeClient(@Value("${DASHSCOPE_API_KEY:}") String apiKey) {
+    private final PromptService prompts;
+
+    public DashScopeLlmJudgeClient(
+            @Value("${DASHSCOPE_API_KEY:}") String apiKey, PromptService prompts) {
         this.apiKey = apiKey == null ? "" : apiKey.trim();
+        this.prompts = prompts;
         this.http = HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
+    }
+
+    /** 裁判系统提示词：优先 Nacos 的 prompt.eval.judge.system，否则用本类兜底常量。 */
+    String systemPrompt() {
+        return prompts == null
+                ? SYSTEM
+                : prompts.get(PlatformPrompt.EVAL_JUDGE_KEY, Map.of(), SYSTEM);
     }
 
     @Override
@@ -58,7 +74,7 @@ public class DashScopeLlmJudgeClient implements LlmJudgeClient {
             root.put("model", judgeModel);
             root.put("temperature", 0);
             ArrayNode messages = root.putArray("messages");
-            messages.addObject().put("role", "system").put("content", SYSTEM);
+            messages.addObject().put("role", "system").put("content", systemPrompt());
             StringBuilder user = new StringBuilder();
             user.append("【问题】\n").append(safe(question)).append("\n\n");
             user.append("【实际回答】\n").append(safe(answer)).append("\n\n");

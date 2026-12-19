@@ -20,6 +20,10 @@
     <dependencies>
         <dependency>
             <groupId>com.zhu</groupId>
+            <artifactId>agent-semantic</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.zhu</groupId>
             <artifactId>agent-vector</artifactId>
         </dependency>
         <dependency>

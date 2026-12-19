@@ -57,6 +57,20 @@ markdown.renderer.rules.link_open = (tokens, idx, options, env, self) => {
 }
 
 /**
+ * 仓库 Markdown 开头的 YAML front matter（--- ... ---）只给同步/索引使用，
+ * 正文阅读页由页面标题展示 title，不把原始 front matter 渲染成一段普通文字。
+ * 只去掉文件最开头闭合的那一段；正文里的 --- 分隔线不受影响。
+ */
+function stripFrontMatter(source: string): string {
+  const text = source.replace(/^\uFEFF/, '')
+  if (!/^---[ \t]*\r?\n/.test(text)) {
+    return text
+  }
+  const match = text.match(/^---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/)
+  return match ? text.slice(match[0].length) : text
+}
+
+/**
  * 渲染一篇正文。二级标题按目录顺序写 id，相对链接只替换服务端给出的 target。
  * 没对上的链接保持原文，避免把外链或图片改到文档路由。
  */
@@ -76,5 +90,5 @@ export function renderDocsMarkdown(
     anchors: (toc ?? []).map((entry) => entry.anchor).filter((anchor) => Boolean(anchor)),
     links: map,
   }
-  return markdown.render(source ?? '', env as unknown as Record<PropertyKey, unknown>)
+  return markdown.render(stripFrontMatter(source ?? ''), env as unknown as Record<PropertyKey, unknown>)
 }

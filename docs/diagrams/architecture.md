@@ -14,7 +14,7 @@ flowchart LR
   Web["web :5173"]
   WebAdmin["web-admin :5174"]
   Nginx["Nginx 可选\n代填 X-Caller-Token"]
-  User["用户进程\nagent-bootstrap :8093（现网）/ :8080（本地）"]
+    User["用户进程\nagent-bootstrap :8093（应用，写死配置）/ 指标 127.0.0.1:8094"]
   Admin["管理进程\nagent-admin :8100"]
   MySQL[(MySQL)]
   Redis[(Redis)]

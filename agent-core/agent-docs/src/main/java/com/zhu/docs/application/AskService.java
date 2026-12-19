@@ -11,6 +11,9 @@ import com.zhu.docs.api.DocsAskResult;
 import com.zhu.docs.api.DocsCompleter;
 import com.zhu.docs.api.DocsPage;
 import com.zhu.docs.api.DocsQuery;
+import com.zhu.semantic.api.prompt.PlatformPrompt;
+import com.zhu.semantic.api.prompt.PromptService;
+import java.util.Map;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
@@ -28,11 +31,14 @@ public class AskService implements DocsAsk {
 
     private final DocsAskGate gate;
 
-    /** 查询、补全和额度各自一个端口，单测可以不启动模型。 */
-    public AskService(DocsQuery queries, DocsCompleter completer, DocsAskGate gate) {
+    private final PromptService prompts;
+
+    /** 查询、补全、额度和提示词各自一个端口，单测可以不启动模型。 */
+    public AskService(DocsQuery queries, DocsCompleter completer, DocsAskGate gate, PromptService prompts) {
         this.queries = queries;
         this.completer = completer;
         this.gate = gate;
+        this.prompts = prompts;
     }
 
     /**
@@ -53,11 +59,15 @@ public class AskService implements DocsAsk {
         return gate.enter(tenantId, userId, () -> complete(docId, page, question));
     }
 
-    /** 系统提示用固定原文。文档放在用户消息里，不写进系统提示。 */
+    /**
+     * 系统提示优先取 Nacos 的 prompt.docs.system（控制台维护），取不到/不合法时回退固定原文。
+     * 文档放在用户消息里，不写进系统提示。
+     */
     private DocsAskResult complete(String docId, DocsPage page, String question) {
         String body = DocsExcerpt.fit(page.markdown(), question);
         String userText = DocsExcerpt.userMessage(page.title(), body, question);
-        String answer = completer.complete(DocsAskPrompt.SYSTEM, userText);
+        String systemPrompt = prompts.get(PlatformPrompt.DOCS_SYSTEM_KEY, Map.of(), DocsAskPrompt.SYSTEM);
+        String answer = completer.complete(systemPrompt, userText);
         if (answer == null) {
             answer = "";
         }

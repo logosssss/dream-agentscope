@@ -1,22 +1,31 @@
 package com.zhu.semantic.api.prompt;
 
 import com.zhu.semantic.contract.safety.CrisisPrompt;
-import java.util.Set;
+import java.util.List;
 
 /**
- * 平台级提示词键。搭子主对话和危机话术的变量约定登记在这里。
- * 危机键只给校验用，不发布到 Nacos。
+ * 平台级提示词键与纳管清单。
+ *
+ * <p>Nacos 控制台 Prompt 管理是这 4 条提示词的唯一编辑源；运行时读取 Nacos 的 latest，
+ * 读不到/为空/含未支持占位符时由调用方使用代码兜底。4 条均为静态文本，不支持变量。
+ * 危机话术只走 classpath，不进 Nacos。
  */
 public final class PlatformPrompt {
 
-    /** 搭子主对话提示词。请求体不能改这条。 */
+    /** 搭子主对话提示词。 */
     public static final String SYSTEM_KEY = "prompt.companion.system";
 
-    /** 知识库问答（rag-v1）提示词。与搭子分开一条键，互不影响。 */
+    /** 知识库问答（rag-v1）提示词。 */
     public static final String RAG_SYSTEM_KEY = "prompt.rag.system";
 
+    /** 单篇文档问答提示词。 */
+    public static final String DOCS_SYSTEM_KEY = "prompt.docs.system";
+
+    /** RAG 评测 LLM 裁判提示词。 */
+    public static final String EVAL_JUDGE_KEY = "prompt.eval.judge.system";
+
     /**
-     * 外部配置没有这条键时的兜底。和仓库里的模板一致，不能是空串。
+     * 外部配置没有搭子提示词时的兜底。和仓库里的原模板一致，不能是空串。
      */
     public static final String SYSTEM_FALLBACK =
             "你是用户的智能搭子，不是冰冷的工具助手，也不是恋人。语气自然、克制、不卖惨。不替用户做决定。不讨论自伤或危险方法。关系从相识开始，不由你自己升级。\n"
@@ -26,27 +35,29 @@ public final class PlatformPrompt {
     /** 危机话术键。和 {@link CrisisPrompt#KEY} 同一条，不走外部配置。 */
     public static final String CRISIS_KEY = CrisisPrompt.KEY;
 
+    /**
+     * Nacos Prompt 管理的键，顺序即管理端状态页展示顺序。名称与用途只用于管理端说明。
+     */
+    public static final List<ManagedPrompt> MANAGED = List.of(
+            new ManagedPrompt(SYSTEM_KEY, "智能搭子", "智能搭子主系统提示词"),
+            new ManagedPrompt(RAG_SYSTEM_KEY, "知识库问答 rag-v1", "知识库问答（rag-v1）系统提示词"),
+            new ManagedPrompt(DOCS_SYSTEM_KEY, "文档问答", "单篇文档问答系统提示词"),
+            new ManagedPrompt(EVAL_JUDGE_KEY, "RAG 评测裁判", "RAG 评测 LLM 裁判提示词"));
+
     private PlatformPrompt() {
     }
 
-    /**
-     * 代码读取这条键时会传入的变量名。系统提示词当前不传变量，模板里不能留占位符。
-     * 没有登记的键返回 null，仓库里的模板因此不能单独加变量。
-     */
-    public static Set<String> allowedVariables(String key) {
-        if (SYSTEM_KEY.equals(key)
-                || RAG_SYSTEM_KEY.equals(key)
-                || CRISIS_KEY.equals(key)
-                || "prompt.platform.system".equals(key)) {
-            return Set.of();
-        }
-        return null;
+    /** 管理端显示一条键所需的信息。 */
+    public record ManagedPrompt(String key, String name, String usage) {
     }
 
-    /**
-     * 危机话术只留在仓库，发布端不能把它推到 Nacos。
-     */
-    public static boolean publishable(String key) {
-        return !CRISIS_KEY.equals(key);
+    /** 由 Nacos Prompt 管理的键（顺序与 {@link #MANAGED} 一致）。 */
+    public static List<String> managedKeys() {
+        return MANAGED.stream().map(ManagedPrompt::key).toList();
+    }
+
+    /** 是否属于 Nacos Prompt 管理的 4 条键。 */
+    public static boolean isManaged(String key) {
+        return managedKeys().contains(key);
     }
 }

@@ -126,7 +126,7 @@
 - 不上 **产品** Remote Subagent / `mode=mq`（Remote 学习面见 [`remote-subagent-落地.md`](../../docs/remote-subagent-落地.md)）
 - 同步 chat 遇 ASK **不登记**活单；通知路由保留但恒空/找不到
 - 知识库上传不做 OCR、老式 `.doc/.xls/.ppt`、压缩包与版面还原（PDF/DOCX/XLSX/PPTX/HTML/纯文本已支持，见 [`docs/knowledge-multiformat-落地.md`](../../docs/knowledge-multiformat-落地.md)）；聊天 `attachment_read` 仍只 PDF/docx/纯文本；删除请求批准后真删（P6）；调度按 cron/延迟真触发（P9）
-- 知识库文档管理增强（知识库重命名、读最新正文，见 [`docs/kb-document-management-落地.md`](../../docs/kb-document-management-落地.md)）、RAG 检索详情持久化与回读（[`docs/rag-retrieval-details-落地.md`](../../docs/rag-retrieval-details-落地.md)）、用户端 RAG 评测（[`docs/rag-eval-落地.md`](../../docs/rag-eval-落地.md)）；评测在发起时按 `rag-eval` 动作查一次额度、每题占租户并发名额，真实调用记账沿用现有用量表
+- 知识库文档管理增强（知识库重命名、读最新正文，见 [`docs/kb-document-management-落地.md`](../../docs/kb-document-management-落地.md)）、RAG 检索详情持久化与回读（[`docs/rag-retrieval-details-落地.md`](../../docs/rag-retrieval-details-落地.md)）、用户端 RAG 评测（[`docs/rag-eval-落地.md`](../../docs/rag-eval-落地.md)）；评测在发起时按 `rag-eval` 动作查一次额度、每题占租户并发名额，真实调用记账沿用现有用量表。评测裁判系统提示词经 `PromptService` 读 Nacos `prompt.eval.judge.system`（控制台唯一编辑源，取不到/含占位符回退 `DashScopeLlmJudgeClient.SYSTEM`），见 [`docs/prompt-nacos-落地.md`](../../docs/prompt-nacos-落地.md)
 - 待办不核运行/任务是否存在；反馈不核运行、不收文件
 - SSE 只转发运行层事件，接入层不调 `streamEvents`；通道枚举留在接入层
 - 就绪检查只探测 Milvus 地址；集合由用户进程创建

@@ -151,6 +151,13 @@ async function signOut() {
             >
               工具
             </RouterLink>
+            <RouterLink
+              to="/prompts"
+              class="rounded-md px-2.5 py-1"
+              active-class="bg-blue-50 text-[var(--color-brand-primary)] font-medium"
+            >
+              Prompt
+            </RouterLink>
           </nav>
         </div>
         <div class="flex items-center gap-3">

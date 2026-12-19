@@ -17,7 +17,8 @@ class DocsProductModuleTest {
     /** 不挂工具，一轮结束。模型对象只为了能构造，这里不调用。 */
     @Test
     void staysOffTheMainPath() {
-        DocsProductModule module = new DocsProductModule(Mockito.mock(ResolvedChatModel.class));
+        DocsProductModule module = new DocsProductModule(
+                Mockito.mock(ResolvedChatModel.class), (key, variables, fallback) -> fallback);
 
         assertThat(module.mainAgent()).isFalse();
         assertThat(module.agentId()).isEqualTo(DocsAgent.ID);

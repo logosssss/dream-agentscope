@@ -51,9 +51,6 @@ for line in text.splitlines():
                 val = f"{public_host}:8848"
     lines.append(f"{key}={val}")
 
-# 保证本机启动常用端口提示写在注释外：开发机用 8093
-if not any(l.startswith("SERVER_PORT=") for l in lines):
-    lines.append("SERVER_PORT=8093")
 
 dst.write_text("\n".join(lines) + "\n", encoding="utf-8")
 print(f"wrote keys={len(lines)} path={dst}")

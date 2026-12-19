@@ -78,8 +78,16 @@ const router = createRouter({
           name: 'tools',
           component: () => import('@/views/ToolsView.vue'),
         },
+        {
+          path: 'prompts',
+          name: 'prompts',
+          component: () => import('@/views/PromptsView.vue'),
+        },
       ],
     },
+    // 本地开发从旧地址（如现网前缀 /ops）进入或路径不存在时，统一回到默认页，
+    // 避免登录后 router.replace 命中不了任何路由而白屏。
+    { path: '/:pathMatch(.*)*', redirect: '/tenants' },
   ],
 })
 

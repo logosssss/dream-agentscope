@@ -37,12 +37,31 @@ async function submit() {
       role: result.role,
       mustChangePassword: result.mustChangePassword,
     })
-    const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/'
-    await router.replace(redirect)
+    const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : ''
+    await router.replace(safeRedirect(redirect))
   } catch (e) {
     error.value = e instanceof Error ? e.message : '登录失败'
   } finally {
     submitting.value = false
+  }
+}
+
+/**
+ * 登录后的回跳地址只允许站内、能匹配到真实页面的路径；旧地址（如本地开发打开 /ops）
+ * 或站外地址一律回默认页 /tenants，避免登录成功后因无匹配路由而白屏。
+ */
+function safeRedirect(raw: string): string {
+  if (!raw || !raw.startsWith('/') || raw.startsWith('//')) {
+    return '/tenants'
+  }
+  try {
+    const resolved = router.resolve(raw)
+    if (resolved.matched.length === 0 || resolved.name === 'login') {
+      return '/tenants'
+    }
+    return resolved.fullPath
+  } catch {
+    return '/tenants'
   }
 }
 </script>

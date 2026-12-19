@@ -113,7 +113,7 @@ flowchart LR
   AdminUI["web-admin"]
   AdminP["agent-admin :8100"]
   DB[(MySQL\n租户/额度/工具目录/模型配置等)]
-  UserP["agent-bootstrap :8080"]
+    UserP["agent-bootstrap :8093"]
   Web["web 搭子/控制台"]
 
   AdminUI --> AdminP

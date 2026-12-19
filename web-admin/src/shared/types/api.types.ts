@@ -256,3 +256,24 @@ export interface ToolPermissionSummary {
   priority: number
   enabled: boolean
 }
+
+/** GET /api/admin/prompts/status 的一条 Prompt 状态。不包含模板正文。 */
+export interface PromptStatusItem {
+  key: string
+  name: string
+  usage: string
+  /** NACOS（有且合法）/ CODE_FALLBACK（未配置、未找到或不合法）/ NACOS_ERROR（拉取失败） */
+  source: string
+  /** OK / NOT_CONFIGURED / NOT_FOUND / BLANK / PLACEHOLDER / FETCH_FAILED */
+  validity: string
+  nacosVersion: string | null
+  error: string | null
+  fallbackAvailable: boolean
+}
+
+/** GET /api/admin/prompts/status。管理端直接读 Nacos 当前 latest 的结果，非用户进程内存状态。 */
+export interface PromptStatusView {
+  nacosConfigured: boolean
+  checkedAt: string
+  items: PromptStatusItem[]
+}

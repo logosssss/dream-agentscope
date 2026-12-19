@@ -1,6 +1,6 @@
 # web-admin（管理端联调）
 
-Vue 3 + Vite + Pinia + Vue Router + Tailwind v4。同仓页面联调**管理进程**（`8100`），与搭子 `web/`（`8080`）分开入口。
+Vue 3 + Vite + Pinia + Vue Router + Tailwind v4。同仓页面联调**管理进程**（`8100`），与搭子 `web/`（用户进程 `8093`）分开入口。
 
 已接：
 

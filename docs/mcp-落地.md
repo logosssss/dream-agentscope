@@ -80,3 +80,5 @@ grill 已结束；落地 ①②③ 已完成。本专题收口。若再改规范
 | 失败 | `required: false` 软失败 |
 | 部署 | **不进** `agent-deploy.ps1`；二进制旁路安装；清单在 Nacos 业务配置显式配置后才装配 |
 | 样例 | `deploy/nacos/agent-bootstrap.yaml` → `agentscope.runtime.mcp.servers.github` |
+
+> 本地/跨平台说明：`github-mcp-server` 的 `command` 是现网 Linux 路径 `/opt/dream-agentscope/mcp/github-mcp-server`。可选（`required: false`）stdio server 的带路径 `command` 若在当前主机不存在或不可执行，`McpToolsConfigFactory` 会在组装工具前跳过该 server（同一命令只打一次 WARN），因此本地 Windows 不会再在每轮问答创建 Agent 时尝试启动它并刷 `CreateProcess error=2`；现网 Linux 路径存在且可执行时照常注册。`required: true` 仍保持框架的硬失败语义；`npx` 等裸命令交给框架按 PATH 解析。

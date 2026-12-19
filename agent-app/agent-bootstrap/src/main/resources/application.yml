@@ -5,6 +5,7 @@
 # Flyway 在本进程执行。Redis 自动配置排除，改由 agentscope.cache.redis 建连。
 
 server:
+  port: 8093
   shutdown: graceful
 
 # 指标与只读运维端点：只绑回环、独立端口，由本机 Prometheus 抓取。
@@ -17,6 +18,14 @@ management:
     web:
       exposure:
         include: health,info,prometheus
+
+# Nacos 客户端 3.3.0 在 Prompt 轮询命中「304 = prompt data is up to date」时，
+# 底层 AiGrpcClient 会先打一条 WARN，随后 PromptUpdater 才把它当成无变更忽略。
+# 这是正常轮询，不是提示词丢失；压到 ERROR 避免每 10 秒 4 行刷屏。
+# 真正的提示词拉取失败仍由 PromptAppService 记 WARN（只带 key）。
+logging:
+  level:
+    com.alibaba.nacos.client.ai.remote.AiGrpcClient: ERROR
 
 spring:
   # servlet.multipart / lifecycle / datasource.* → agent-bootstrap-infra.yaml

@@ -50,6 +50,7 @@ Dream-SaaS 开源仓库：基于 [AgentScope Java](https://github.com/agentscope
 | 附件 | 上传、列表、下载、停用/恢复；对象可落 local / OSS / S3 / MinIO |
 | 知识库 | 建库 / 重命名 / 删库；上传 PDF / DOCX / XLSX / PPTX / HTML 及纯文本（自动抽取正文、切块、向量化）；文档查看全文、编辑（生成新版本）、标题搜索、状态筛选、分页、重试、删除；大小上限由 Nacos 配置（见 [`docs/knowledge-multiformat-落地.md`](./docs/knowledge-multiformat-落地.md)、[`docs/kb-document-management-落地.md`](./docs/kb-document-management-落地.md)） |
 | RAG 检索详情与评测 | `/rag` 回答级检索详情：向量相似度 + rerank 分数、命中路径、实时 SSE、历史回放（[`docs/rag-retrieval-details-落地.md`](./docs/rag-retrieval-details-落地.md)）；用户端 `/eval`：数据集/用例管理、后台逐题评测、LLM Judge 四维、Hit@K/MRR、综合分与人工改判（[`docs/rag-eval-落地.md`](./docs/rag-eval-落地.md)） |
+| 提示词管理（Nacos Prompt） | 4 条提示词（搭子 / RAG 问答 / 文档问答 / 评测裁判）由 Nacos 控制台 Prompt 管理唯一维护，运行时读 `latest` 热更新、失败/占位符回退代码兜底；管理端「Prompt 状态」只读查看 Nacos 版本与校验结果（[`docs/prompt-nacos-落地.md`](./docs/prompt-nacos-落地.md)） |
 | 额度与限流 | 日请求 / token / 费用等；分钟级限流；注册登录也走分钟限流 |
 | 数据生命周期 | 删除请求批准后由用户进程真删：会话/消息/附件（含字节）/知识库（含向量）/记忆/凭据硬删，审计与计费行脱敏保留；保留策略按天清理；用户端「账号与数据」页（`/privacy`）可提交并被批准，管理端 `GET /api/admin/deletion-requests` 与用户端列表都能查到执行结果（DONE / FAILED + 执行摘要）；默认关、`dry-run` 默认开 |
 | 管理端运维面 | 租户与用户、各类额度、工具目录与权限、模型配置与单价、审计只读、保留策略/调度登记与触发/任务消费、评测登记、账单状态机等（见 `web-admin`；旧审批页已硬删） |
@@ -161,7 +162,7 @@ Dream-SaaS 开源仓库：基于 [AgentScope Java](https://github.com/agentscope
 | Nacos | **推荐**；group=`AGENT_PLATFORM` |
 | 模型 | 默认坐标 `dashscope:qwen-plus`；密钥 `DASHSCOPE_API_KEY` 或写在 infra |
 
-端口约定：用户进程 `8080`、管理进程 `8100`、用户前端 `5173`、管理前端 `5174`。
+端口约定（写死在各自 `application.yml`，不再由 `.env` 的 `SERVER_PORT` 控制）：用户进程应用 `8093`、管理端指标 `8094`；管理进程应用 `8100`、管理指标 `8101`；用户前端 `5173`、管理前端 `5174`。
 
 ---
 
@@ -229,8 +230,8 @@ mvn -pl :agent-admin -am spring-boot:run
 探活：
 
 ```bash
-curl -s http://127.0.0.1:8080/health/live
-curl -s http://127.0.0.1:8080/health/ready
+curl -s http://127.0.0.1:8093/health/live
+curl -s http://127.0.0.1:8093/health/ready
 curl -s http://127.0.0.1:8100/health/live
 curl -s http://127.0.0.1:8100/health/ready
 ```

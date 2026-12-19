@@ -77,7 +77,7 @@
 
 ## 五、手工验证步骤
 
-1. 后端重启（`SERVER_PORT=8093`；`NACOS_ADDR=…:8848`）。Nacos 业务配置若没加 `agentscope.knowledge.max-content-bytes`，默认 2MB；要测大于 5MB 的原始文件，把 Nacos infra 的 multipart 两项改成 20MB 并重启。
+1. 后端重启（用户进程端口已在 `application.yml` 写死为 `8093`；`NACOS_ADDR=…:8848`）。Nacos 业务配置若没加 `agentscope.knowledge.max-content-bytes`，默认 2MB；要测大于 5MB 的原始文件，把 Nacos infra 的 multipart 两项改成 20MB 并重启。
 2. 打开 `/kb`，展开一个库，确认顶部提示显示「当前上限：单个文件 X MB，正文 Y MB」（来自接口）。
 3. 依次上传 `.json`（或 `.md`）、`.html`、`.docx`、`.xlsx`、`.pptx`、文字型 `.pdf`；每次等状态变为「已索引」。
 4. `/rag` 新对话提问文档里的内容（例如表格里的某行、某页特有文字），回答应能命中。

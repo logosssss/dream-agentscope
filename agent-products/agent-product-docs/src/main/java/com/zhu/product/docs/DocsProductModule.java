@@ -5,10 +5,13 @@ import com.zhu.docs.api.DocsAskPrompt;
 import com.zhu.product.api.ProductModule;
 import com.zhu.product.docs.api.DocsController;
 import com.zhu.runtime.application.turn.ResolvedChatModel;
+import com.zhu.semantic.api.prompt.PlatformPrompt;
+import com.zhu.semantic.api.prompt.PromptService;
 import com.zhu.semantic.contract.product.CompletionCriteria;
 import com.zhu.semantic.contract.tool.ToolDescriptor;
 import io.agentscope.harness.agent.HarnessAgent;
 import java.util.List;
+import java.util.Map;
 import org.springframework.stereotype.Component;
 
 /**
@@ -21,9 +24,12 @@ public class DocsProductModule implements ProductModule {
 
     private final ResolvedChatModel chatModel;
 
-    /** 模型名与对话共用解析结果，不在这里写死供应商。 */
-    public DocsProductModule(ResolvedChatModel chatModel) {
+    private final PromptService prompts;
+
+    /** 模型名与对话共用解析结果，不在这里写死供应商；提示词优先读 Nacos。 */
+    public DocsProductModule(ResolvedChatModel chatModel, PromptService prompts) {
         this.chatModel = chatModel;
+        this.prompts = prompts;
     }
 
     /** 固定标识。通用对话点这个名字会被拒绝。 */
@@ -60,6 +66,13 @@ public class DocsProductModule implements ProductModule {
         return DocsAskPrompt.SYSTEM;
     }
 
+    /** 系统提示优先取 Nacos 的 prompt.docs.system，取不到/不合法时退回固定原文。 */
+    private String systemPrompt() {
+        return prompts == null
+                ? DocsAskPrompt.SYSTEM
+                : prompts.get(PlatformPrompt.DOCS_SYSTEM_KEY, Map.of(), DocsAskPrompt.SYSTEM);
+    }
+
     /**
      * 公共项已经关掉 shell、动态技能和压缩。这里再关掉网页、文件、记忆工具和会话持久化。
      * 轮数压到 1，系统提示用原文。
@@ -75,7 +88,7 @@ public class DocsProductModule implements ProductModule {
         builder.name("docs")
                 .agentId(DocsAgent.ID)
                 .model(chatModel.resolve(null))
-                .sysPrompt(DocsAskPrompt.SYSTEM)
+                .sysPrompt(systemPrompt())
                 .maxIters(1);
     }
 

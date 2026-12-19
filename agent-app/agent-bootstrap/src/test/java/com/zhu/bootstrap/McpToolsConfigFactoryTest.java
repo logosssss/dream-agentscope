@@ -89,6 +89,33 @@ class McpToolsConfigFactoryTest {
     }
 
     /**
+     * 可选 stdio server 的命令是带路径的本机文件但不存在/不可执行（例如 Linux 路径在 Windows 本机）时，
+     * 工厂直接跳过它，避免每轮创建 Agent 都尝试启动子进程报 CreateProcess；
+     * required=true 保留框架硬失败语义；裸命令（npx 等）交给框架按 PATH 处理，不提前跳过。
+     */
+    @Test
+    void skipsOptionalStdioServerWhosePathCommandIsNotOnThisHost() {
+        AgentRuntimeProperties.Server github = new AgentRuntimeProperties.Server();
+        github.setTransport("stdio");
+        github.setCommand("/definitely-not-existing-mcp-dir/github-mcp-server");
+        github.setRequired(false);
+        AgentRuntimeProperties.Mcp mcp = new AgentRuntimeProperties.Mcp();
+        mcp.setServers(Map.of("github", github));
+
+        assertThat(McpToolsConfigFactory.createOrNull(mcp, key -> null)).isNull();
+
+        github.setRequired(true);
+        assertThat(McpToolsConfigFactory.createOrNull(mcp, key -> null)).isNotNull();
+
+        AgentRuntimeProperties.Server bare = new AgentRuntimeProperties.Server();
+        bare.setTransport("stdio");
+        bare.setCommand("npx-not-yet-on-path");
+        bare.setRequired(false);
+        mcp.setServers(Map.of("bare", bare));
+        assertThat(McpToolsConfigFactory.createOrNull(mcp, key -> null)).isNotNull();
+    }
+
+    /**
      * 框架 required 语义：非法 transport 时 soft 不抛、hard 抛 {@link McpConnectionException}。
      * 不启动真实 MCP。
      */

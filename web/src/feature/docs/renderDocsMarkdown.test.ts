@@ -26,4 +26,23 @@ describe('renderDocsMarkdown', () => {
     const html = renderDocsMarkdown('[站外](https://example.com/a.md)', [], [])
     expect(html).toContain('href="https://example.com/a.md"')
   })
+
+  it('去掉文件开头的 YAML front matter，不把它渲染到正文', () => {
+    const html = renderDocsMarkdown(
+      ['---', 'no: 0', 'slug: six-default-assumptions', 'title: 标题', '---', '', '## 六处假设', '', '正文'].join('\n'),
+      [],
+      [{ heading: '六处假设', anchor: '六处假设' }],
+    )
+    expect(html).not.toContain('no: 0')
+    expect(html).not.toContain('slug:')
+    expect(html).toContain('id="六处假设"')
+    expect(html).toContain('正文')
+  })
+
+  it('正文中的 --- 分隔线不被当成 front matter 去掉', () => {
+    const html = renderDocsMarkdown(['# 标题', '', '---', '', '正文'].join('\n'), [], [])
+    expect(html).toContain('标题')
+    expect(html).toContain('正文')
+    expect(html).toContain('<hr>')
+  })
 })

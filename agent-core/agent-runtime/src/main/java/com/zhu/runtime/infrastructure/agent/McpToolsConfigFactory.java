@@ -3,14 +3,20 @@ package com.zhu.runtime.infrastructure.agent;
 import com.zhu.runtime.config.AgentRuntimeProperties;
 import io.agentscope.harness.agent.tools.McpServerConfig;
 import io.agentscope.harness.agent.tools.ToolsConfig;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.UnaryOperator;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.logging.Logger;
 
 /**
  * 运行层：把 {@link AgentRuntimeProperties.Mcp} 转成 Harness {@link ToolsConfig}。
@@ -18,6 +24,11 @@ import java.util.regex.Pattern;
  * 字符串里的 {@code ${ENV}} 在此展开；缺省环境变量按空串，密钥不进 Nacos 明文。
  */
 public final class McpToolsConfigFactory {
+
+    private static final Logger LOG = Logger.getLogger(McpToolsConfigFactory.class.getName());
+
+    /** 同一环境里每个缺失命令只提示一次，避免每轮重建 Agent 都刷一条警告。 */
+    private static final Set<String> MISSING_COMMAND_LOGGED = ConcurrentHashMap.newKeySet();
 
     /** 仅匹配 {@code ${NAME}}；NAME 为字母/数字/下划线。 */
     private static final Pattern ENV_PLACEHOLDER = Pattern.compile("\\$\\{([A-Za-z_][A-Za-z0-9_]*)}");
@@ -70,6 +81,15 @@ public final class McpToolsConfigFactory {
             if (isStdioWithoutCommand(cfg)) {
                 continue;
             }
+            // 可选（非 required）的 stdio server：本机没有该可执行文件时直接跳过，
+            // 不在每轮创建 Agent 时都让框架启动子进程并抛 CreateProcess 错误。
+            // 现网 Linux 路径存在且可执行则照常注册；required=true 保持框架的硬失败语义。
+            if (!cfg.isRequired() && !stdioCommandAvailable(cfg)) {
+                if (MISSING_COMMAND_LOGGED.add(name + "|" + cfg.getCommand())) {
+                    LOG.warning("MCP server skipped, stdio command not executable on this host: name=" + name);
+                }
+                continue;
+            }
             out.put(name.trim(), cfg);
         }
         return out;
@@ -88,6 +108,36 @@ public final class McpToolsConfigFactory {
         }
         String command = cfg.getCommand();
         return command == null || command.isBlank();
+    }
+
+    /**
+     * stdio server 的 command 在当前主机是否可执行。
+     * 只检查带路径分隔符的 command（如 /opt/... 或 C:\...\x.exe）；裸命令（npx、uvx、docker 等）
+     * 交给框架按 PATH 解析，这里不预判。命令不存在/不可执行返回 false。
+     */
+    private static boolean stdioCommandAvailable(McpServerConfig cfg) {
+        if (cfg == null) {
+            return false;
+        }
+        String transport = cfg.getTransport();
+        boolean stdio = transport == null || transport.isBlank()
+                || "stdio".equalsIgnoreCase(transport.trim());
+        if (!stdio) {
+            return true;
+        }
+        String command = cfg.getCommand();
+        if (command == null || command.isBlank()) {
+            return false;
+        }
+        if (!command.contains("/") && !command.contains("\\")) {
+            return true;
+        }
+        try {
+            Path path = Paths.get(command);
+            return Files.isRegularFile(path) && Files.isExecutable(path);
+        } catch (RuntimeException ex) {
+            return false;
+        }
     }
 
     /** 单项映射；required 默认 false，交给框架做硬/软失败。 */

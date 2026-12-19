@@ -47,6 +47,7 @@
 
 - 侧栏新增「评」入口（`AgentSwitcher.vue` → `/eval`，路由见 `web/src/app/router/index.ts`）；API 封装 `web/src/shared/api/rag-eval-api.ts`，类型在 `web/src/shared/types/api.types.ts`。管理端 `web-admin` 评测页不动。
 - 数据集管理：新建 / 编辑 / 删除数据集（二次确认，级联删除其用例与运行）；左侧列表显示用例数；右侧选中后显示用例表、添加/编辑/删除用例弹窗（问题、参考答案、分类、期望文档多选；候选来自本人知识库最新文档）、裁判模型下拉（qwen-plus 默认 / qwen-max）与「发起评测」。
+- 裁判系统提示词可由 Nacos Prompt `prompt.eval.judge.system` 维护（控制台唯一编辑源、读 `latest`，取不到/含占位符回退 `DashScopeLlmJudgeClient.SYSTEM`），详见 [`docs/prompt-nacos-落地.md`](./prompt-nacos-落地.md)。
 - 运行记录：最近 50 条（数据集、裁判模型、状态、进度、回答均分、Hit@K / MRR、最终通过率、平均耗时、创建时间）；有进行中运行每 3 秒自动刷新；点「查看详情」进入详情，运行未结束同样每 3 秒轮询。
 - 运行详情：12 个汇总卡片（回答均分、四维均分、Hit@K、MRR、自动通过率、最终通过率、平均耗时、总 token、费用估算）；逐题卡片（问题、状态、自动/人工通过标签与改判按钮、失败原因、期望 vs 实际回答、四维分 + 回答分 + 裁判理由、期望文档、Hit/rank/MRR、平均向量/rerank 分、检索次数、耗时、token）；检索详情复用 `RetrievalDetails.vue`。
 

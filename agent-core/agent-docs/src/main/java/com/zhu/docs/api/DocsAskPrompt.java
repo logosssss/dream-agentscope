@@ -1,7 +1,8 @@
 package com.zhu.docs.api;
 
 /**
- * 单篇问答的系统提示词。原文固定，产品和提问都引用这一份，不要在调用处改写。
+ * 单篇问答系统提示词的代码兜底。运行时优先读 Nacos Prompt 的 {@code prompt.docs.system}，
+ * 读不到/不合法时退回这里的原文；产品和提问共用这一份。
  */
 public final class DocsAskPrompt {
 
