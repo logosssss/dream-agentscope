@@ -233,7 +233,9 @@ onMounted(() => {
       <p class="text-xs text-[var(--color-text-muted)] leading-relaxed">
         版本固定 1.0.0；租户范围空表示全局 `*`。不写参数 JSON。
         运行时会拼成 <code class="font-mono">供应方:模型</code>，必须是 AgentScope 能识别的英文坐标（如
-        <code class="font-mono">dashscope:qwen-plus</code>），不要写「百炼」这类展示名。
+        <code class="font-mono">dashscope:qwen-plus</code>）；百炼平台上的 <code class="font-mono">glm-5.4</code> /
+        <code class="font-mono">kimi-k3.1-pro</code> / <code class="font-mono">deepseek-v4.1-flash-*</code> 等第三方模型用供应方
+        <code class="font-mono">bailian</code>（如 <code class="font-mono">bailian:glm-5.4</code>，走百炼 OpenAI 兼容模式）。不要写「百炼」这类展示名。
         同配置 ID 若已停用，再次登记会<strong>改登并启用</strong>（覆盖供应方/模型/范围），无需删除；仍启用则拒绝重复。
       </p>
       <form

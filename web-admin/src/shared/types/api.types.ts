@@ -113,12 +113,14 @@ export interface AuditEventRow {
  * GET /api/admin/runs 一行：管理端看到的一次运行。
  * requestId 为空说明调用方没带请求号。
  */
-export interface RunRow {
-  runId: string
-  tenantId: string
-  userId: string
-  sessionId: string
-  requestId: string
+  export interface RunRow {
+    runId: string
+    tenantId: string
+    userId: string
+    sessionId: string
+    /** 运行所属 Agent：companion-v1 / rag-v1 / echo-v1 等；老运行默认 companion-v1。 */
+    agentId: string
+    requestId: string
   /** 来源地址。老运行和没抄到地址时是空串。 */
   clientIp: string
   triggerType: string

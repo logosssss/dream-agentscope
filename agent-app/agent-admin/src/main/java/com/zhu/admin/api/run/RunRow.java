@@ -7,6 +7,7 @@ package com.zhu.admin.api.run;
  * @param tenantId      租户
  * @param userId        用户
  * @param sessionId     会话
+ * @param agentId       运行所属 Agent（companion-v1 / rag-v1 / echo-v1 等；老运行默认 companion-v1）
  * @param requestId     调用方请求号，可能为空串
  * @param clientIp      来源地址，没有时为空串
  * @param triggerType   USER 或 API
@@ -24,6 +25,7 @@ public record RunRow(
         String tenantId,
         String userId,
         String sessionId,
+        String agentId,
         String requestId,
         String clientIp,
         String triggerType,
@@ -43,6 +45,7 @@ public record RunRow(
                 row.getTenantId(),
                 row.getUserId(),
                 row.getSessionId(),
+                row.getAgentId() == null ? "" : row.getAgentId(),
                 row.getRequestId() == null ? "" : row.getRequestId(),
                 row.getClientIp() == null ? "" : row.getClientIp(),
                 row.getTriggerType(),

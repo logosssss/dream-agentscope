@@ -178,6 +178,7 @@ public class ChatAppService {
                 sessions,
                 messages,
                 agentRequest,
+                prepared.agentId(),
                 trigger(request),
                 status,
                 runId,

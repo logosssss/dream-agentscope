@@ -120,6 +120,48 @@ class NacosStartupConfigSupportTest {
                 .isEqualTo("${MCP_DEMO_TOKEN}");
     }
 
+    /** Nacos 只读 Skill 仓库允许清单与 TTL 属于业务热更前缀。 */
+    @Test
+    void businessKeepsRuntimeSkillsPrefix() {
+        MapPropertySource source = NacosStartupConfigSupport.parseBusiness("""
+                agentscope:
+                  runtime:
+                    skills:
+                      nacos:
+                        enabled: true
+                        names:
+                          - dream-saas-guide
+                        cache-ttl-seconds: 60
+                """);
+
+        assertThat(source.getProperty("agentscope.runtime.skills.nacos.enabled")).isEqualTo(true);
+        assertThat(source.getProperty("agentscope.runtime.skills.nacos.names[0]"))
+                .isEqualTo("dream-saas-guide");
+        assertThat(source.getProperty("agentscope.runtime.skills.nacos.cache-ttl-seconds"))
+                .isEqualTo(60);
+    }
+
+    /** Nacos MCP 自动发现的允许清单/TTL 属于业务热更前缀。 */
+    @Test
+    void businessKeepsMcpNacosPrefix() {
+        MapPropertySource source = NacosStartupConfigSupport.parseBusiness("""
+                agentscope:
+                  runtime:
+                    mcp:
+                      nacos:
+                        enabled: true
+                        names:
+                          - ai.sidetrip.connect/weather
+                        cache-ttl-seconds: 60
+                """);
+
+        assertThat(source.getProperty("agentscope.runtime.mcp.nacos.enabled")).isEqualTo(true);
+        assertThat(source.getProperty("agentscope.runtime.mcp.nacos.names[0]"))
+                .isEqualTo("ai.sidetrip.connect/weather");
+        assertThat(source.getProperty("agentscope.runtime.mcp.nacos.cache-ttl-seconds"))
+                .isEqualTo(60);
+    }
+
     /** Sandbox 旋钮按前缀收下；本块只验白名单，不接线 Docker。 */
     @Test
     void businessKeepsSandboxPrefix() {

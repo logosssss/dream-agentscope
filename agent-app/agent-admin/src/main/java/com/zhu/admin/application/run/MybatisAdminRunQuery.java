@@ -79,6 +79,7 @@ public class MybatisAdminRunQuery implements AdminRunQuery {
                 row.getTenantId(),
                 row.getUserId(),
                 row.getSessionId(),
+                row.getAgentId() == null ? "" : row.getAgentId(),
                 row.getRequestId() == null ? "" : row.getRequestId(),
                 row.getClientIp() == null ? "" : row.getClientIp(),
                 row.getTriggerType(),

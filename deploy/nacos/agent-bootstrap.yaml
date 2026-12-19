@@ -21,6 +21,14 @@ agentscope:
     timeout-seconds: 120
     max-user-chars: 32768
     max-write-bytes: 5242880
+    # Nacos 只读 Skill 仓库；默认关。启用后仅 companion 与 RAG；names 是允许清单（Nacos 先上传发布）。
+    # 60 秒 TTL 懒刷新；失败保留上次成功，明确缺失/移出清单移除。见 docs/nacos-skill-runtime-落地.md。
+    skills:
+      nacos:
+        enabled: true
+        names:
+          - dream-saas-guide
+        cache-ttl-seconds: 60
     # Sandbox 默认关；仅 companion 在 enabled=true 时换 Docker。见 docs/sandbox-落地.md。
     sandbox:
       enabled: false
@@ -33,6 +41,13 @@ agentscope:
       enabled: true
     # GitHub MCP 只读：钉版二进制 + 平台 GITHUB_TOKEN（run.env）；见 docs/mcp-落地.md。
     mcp:
+      # Nacos MCP 管理只读自动发现；默认关。仅 companion；names 是允许清单（Nacos 发布后的准确名称）。
+      # 60 秒 TTL 懒刷新；失败保旧，明确缺失/移出清单移除；只自动接远程 http/sse。
+      nacos:
+        enabled: true
+        names:
+          - ai.sidetrip.connect/weather
+        cache-ttl-seconds: 60
       servers:
         github:
           transport: stdio

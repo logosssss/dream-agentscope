@@ -52,3 +52,7 @@
 
 grill 已结束；落地 ①～③ 已完成。本专题收口。  
 另块 **Skills Curator / manage** 已开专题：`docs/skills-curator-落地.md`（不改写本专题已锁正文）。若再改本专题规范，先改本文再动代码。
+
+## 修订记录
+
+- **2026-12-19**：允许 **Nacos 只读外部 Skill 仓库** 挂到 companion 与 RAG（`agentscope.runtime.skills.nacos` 默认关闭、允许清单 + 60 秒 TTL 懒刷新、失败降级、明确缺失移除；工作区同名 Skill 仍优先）。动态 Skill 继续 `disableDynamicSkills`；SkillManage / Curator / Promotion / Marketplace 写面仍不开；不写用户工作区 `skills/` 种子，不自动同步仓库源稿。落地与验收见 [`nacos-skill-runtime-落地.md`](./nacos-skill-runtime-落地.md)。原正文其余约定不变。

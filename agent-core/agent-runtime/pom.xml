@@ -60,6 +60,22 @@
             <groupId>io.agentscope</groupId>
             <artifactId>agentscope-extensions-model-dashscope</artifactId>
         </dependency>
+        <!-- 百炼 OpenAI 兼容模式：供 bailian:glm-5.4 / kimi / deepseek 等第三方模型使用。 -->
+        <dependency>
+            <groupId>io.agentscope</groupId>
+            <artifactId>agentscope-extensions-model-openai</artifactId>
+        </dependency>
+        <!-- Nacos 只读 Skill 仓库。本地仓库只有 2.0.4；core / nacos-client 由根 dependencyManagement
+             对齐到项目的 2.0.5 / 3.3.0，避免把旧传输依赖带进来。 -->
+        <dependency>
+            <groupId>io.agentscope</groupId>
+            <artifactId>agentscope-extensions-nacos-skill</artifactId>
+            <version>2.0.4</version>
+        </dependency>
+        <dependency>
+            <groupId>com.alibaba.nacos</groupId>
+            <artifactId>nacos-client</artifactId>
+        </dependency>
         <!-- 指标只用 API（MeterRegistry），Prometheus 注册表由两个进程引入。 -->
         <dependency>
             <groupId>io.micrometer</groupId>

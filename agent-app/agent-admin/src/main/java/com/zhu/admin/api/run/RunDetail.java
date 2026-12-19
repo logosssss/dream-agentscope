@@ -9,6 +9,7 @@ import java.util.List;
  * @param tenantId      租户
  * @param userId        用户
  * @param sessionId     会话
+ * @param agentId       运行所属 Agent（companion-v1 / rag-v1 / echo-v1 等）
  * @param requestId     调用方请求号，可能为空串
  * @param clientIp      来源地址，没有时为空串
  * @param triggerType   USER 或 API
@@ -28,6 +29,7 @@ public record RunDetail(
         String tenantId,
         String userId,
         String sessionId,
+        String agentId,
         String requestId,
         String clientIp,
         String triggerType,

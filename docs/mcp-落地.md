@@ -82,3 +82,8 @@ grill 已结束；落地 ①②③ 已完成。本专题收口。若再改规范
 | 样例 | `deploy/nacos/agent-bootstrap.yaml` → `agentscope.runtime.mcp.servers.github` |
 
 > 本地/跨平台说明：`github-mcp-server` 的 `command` 是现网 Linux 路径 `/opt/dream-agentscope/mcp/github-mcp-server`。可选（`required: false`）stdio server 的带路径 `command` 若在当前主机不存在或不可执行，`McpToolsConfigFactory` 会在组装工具前跳过该 server（同一命令只打一次 WARN），因此本地 Windows 不会再在每轮问答创建 Agent 时尝试启动它并刷 `CreateProcess error=2`；现网 Linux 路径存在且可执行时照常注册。`required: true` 仍保持框架的硬失败语义；`npx` 等裸命令交给框架按 PATH 解析。
+
+## 修订记录
+
+- **2026-12-19**：新增 **Nacos MCP 管理只读自动发现**（`agentscope.runtime.mcp.nacos` 默认关闭、允许清单 + 60 秒 TTL 懒刷新），仅 companion 使用；Nacos 侧已发布的远程 MCP（streamable HTTP / SSE）无需再手写 `agentscope.runtime.mcp.servers` 的 transport/url/headers。原有手写 `servers` 完整保留且同名 server key 优先；本地 stdio/npm/docker 包型不自动启动；RAG 仍不挂 MCP。决策、映射与验证见 [`nacos-mcp-discovery-落地.md`](./nacos-mcp-discovery-落地.md)；原「不做 MCP 服务发现」改为「不做全量自动发现，只按允许清单读 Nacos MCP 管理」。
+- **2026-12-19（补充）**：Nacos 来源的远程 MCP 的 URL 与 headers 也支持 `${ENV}` 占位展开（复用 `McpToolsConfigFactory.resolve`，缺省变量按空串），因此可以在 Nacos MCP 定义里写 `Authorization: Bearer ${DASHSCOPE_API_KEY}` 之类，真正的 Key 留在运行环境；手写 `servers` 与 Nacos 来源遵循同一套展开规则。

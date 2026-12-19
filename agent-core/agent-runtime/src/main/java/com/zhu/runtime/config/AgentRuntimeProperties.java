@@ -63,6 +63,12 @@ public class AgentRuntimeProperties {
     private WebTools webTools = new WebTools();
 
     /**
+     * Nacos 只读 Skill 仓库配置。默认关闭；地址/账号复用 {@code agentscope.nacos.*}。
+     * 白名单前缀 {@code agentscope.runtime.skills}；只挂 companion 与 RAG，不改变动态 Skill 约定。
+     */
+    private Skills skills = new Skills();
+
+    /**
      * 语义边界。Nacos 推送可以语法合法但语义非法（例如 max-iters=0），绑定后必须校验；
      * 抛 {@link IllegalStateException} 让热更回滚到上一份配置。
      */
@@ -78,6 +84,41 @@ public class AgentRuntimeProperties {
         }
         if (timeoutSeconds < 1) {
             throw new IllegalStateException("agentscope.runtime.timeout-seconds must be >= 1");
+        }
+        if (skills == null) {
+            throw new IllegalStateException("agentscope.runtime.skills must not be null");
+        }
+        if (skills.getNacos() == null) {
+            throw new IllegalStateException("agentscope.runtime.skills.nacos must not be null");
+        }
+        if (skills.getNacos().getCacheTtlSeconds() < 1) {
+            throw new IllegalStateException(
+                    "agentscope.runtime.skills.nacos.cache-ttl-seconds must be >= 1");
+        }
+        if (skills.getNacos().getNames() != null) {
+            for (String name : skills.getNacos().getNames()) {
+                if (name == null || !name.matches("[a-z0-9]+(?:-[a-z0-9]+)*")
+                        || name.length() > 64) {
+                    throw new IllegalStateException(
+                            "agentscope.runtime.skills.nacos.names contains invalid skill name");
+                }
+            }
+        }
+        if (mcp == null || mcp.getNacos() == null) {
+            throw new IllegalStateException("agentscope.runtime.mcp.nacos must not be null");
+        }
+        if (mcp.getNacos().getCacheTtlSeconds() < 1) {
+            throw new IllegalStateException(
+                    "agentscope.runtime.mcp.nacos.cache-ttl-seconds must be >= 1");
+        }
+        if (mcp.getNacos().getNames() != null) {
+            for (String name : mcp.getNacos().getNames()) {
+                if (name == null || name.isBlank() || name.length() > 512
+                        || name.chars().anyMatch(Character::isWhitespace)) {
+                    throw new IllegalStateException(
+                            "agentscope.runtime.mcp.nacos.names contains invalid mcp server name");
+                }
+            }
         }
     }
 
@@ -194,6 +235,16 @@ public class AgentRuntimeProperties {
         this.webTools = webTools == null ? new WebTools() : webTools;
     }
 
+    /** Skill 根节点。 */
+    public Skills getSkills() {
+        return skills;
+    }
+
+    /** 写入 Skill 根节点；null 按默认关。 */
+    public void setSkills(Skills skills) {
+        this.skills = skills == null ? new Skills() : skills;
+    }
+
     /**
      * 运行层内置 Web 工具配置。enabled 为 false 时 companion 仍 disableWebTools。
      */
@@ -210,6 +261,63 @@ public class AgentRuntimeProperties {
         /** 写入开关。 */
         public void setEnabled(boolean enabled) {
             this.enabled = enabled;
+        }
+    }
+
+    /** 运行时 Skill 配置。一期只支持 Nacos 只读外部仓库；工作区默认 Skill 不变。 */
+    public static class Skills {
+
+        private Nacos nacos = new Nacos();
+
+        /** Nacos 只读仓库配置；null 按默认关。 */
+        public Nacos getNacos() {
+            return nacos;
+        }
+
+        /** 写入 Nacos 配置；null 按默认关。 */
+        public void setNacos(Nacos nacos) {
+            this.nacos = nacos == null ? new Nacos() : nacos;
+        }
+    }
+
+    /** Nacos 只读 Skill 仓库：enabled 默认关；names 是允许加载的 Skill 名称清单。 */
+    public static class Nacos {
+
+        private boolean enabled;
+
+        private List<String> names = new ArrayList<>();
+
+        /** 缓存 TTL（秒）；到期后下一轮创建 Agent 时懒刷新，失败保留上次成功值。 */
+        private long cacheTtlSeconds = 60;
+
+        /** 是否启用 Nacos Skill 仓库。 */
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        /** 写入开关。 */
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
+        /** 允许加载的 Skill 名称（小写字母/数字/连字符，≤64）。空清单等于不加载。 */
+        public List<String> getNames() {
+            return names;
+        }
+
+        /** 写入允许清单；null 按空清单。 */
+        public void setNames(List<String> names) {
+            this.names = names == null ? new ArrayList<>() : new ArrayList<>(names);
+        }
+
+        /** 缓存 TTL（秒）。 */
+        public long getCacheTtlSeconds() {
+            return cacheTtlSeconds;
+        }
+
+        /** 写入缓存 TTL（秒）。 */
+        public void setCacheTtlSeconds(long cacheTtlSeconds) {
+            this.cacheTtlSeconds = cacheTtlSeconds;
         }
     }
 
@@ -278,6 +386,9 @@ public class AgentRuntimeProperties {
         /** name → 单项；热更后走 rebuildAll 重建。 */
         private Map<String, Server> servers = new LinkedHashMap<>();
 
+        /** Nacos MCP 管理自动发现；默认关，names 为允许清单。 */
+        private NacosRegistry nacos = new NacosRegistry();
+
         /** 当前清单；可能为空。 */
         public Map<String, Server> getServers() {
             return servers;
@@ -286,6 +397,57 @@ public class AgentRuntimeProperties {
         /** 写入清单；null 按空 map。 */
         public void setServers(Map<String, Server> servers) {
             this.servers = servers == null ? new LinkedHashMap<>() : new LinkedHashMap<>(servers);
+        }
+
+        /** Nacos 自动发现配置；null 按默认关。 */
+        public NacosRegistry getNacos() {
+            return nacos;
+        }
+
+        /** 写入 Nacos 自动发现配置。 */
+        public void setNacos(NacosRegistry nacos) {
+            this.nacos = nacos == null ? new NacosRegistry() : nacos;
+        }
+    }
+
+    /** Nacos MCP 只读发现配置：enabled 默认关；names 是允许加载的 MCP Server 名称。 */
+    public static class NacosRegistry {
+
+        private boolean enabled;
+
+        private List<String> names = new ArrayList<>();
+
+        /** 缓存 TTL（秒）；到期后下一轮创建 Agent 时懒刷新。 */
+        private long cacheTtlSeconds = 60;
+
+        /** 是否启用 Nacos MCP 自动发现。 */
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        /** 写入开关。 */
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
+        /** 允许的 Nacos MCP Server 名称（例如 ai.sidetrip.connect/weather）。 */
+        public List<String> getNames() {
+            return names;
+        }
+
+        /** 写入允许清单；null 按空清单。 */
+        public void setNames(List<String> names) {
+            this.names = names == null ? new ArrayList<>() : new ArrayList<>(names);
+        }
+
+        /** 缓存 TTL（秒）。 */
+        public long getCacheTtlSeconds() {
+            return cacheTtlSeconds;
+        }
+
+        /** 写入缓存 TTL（秒）。 */
+        public void setCacheTtlSeconds(long cacheTtlSeconds) {
+            this.cacheTtlSeconds = cacheTtlSeconds;
         }
     }
 

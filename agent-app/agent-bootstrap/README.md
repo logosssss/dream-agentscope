@@ -30,6 +30,10 @@ mvn -pl :agent-bootstrap -am spring-boot:run
 - `application.yml` 只留进程骨架（停机、上传上限、agent-id、Flyway/MyBatis、Nacos 地址）。业务与连接默认在 `deploy/nacos/`；无 Nacos 时取消注释 `application.yml` 文末兜底块。
 - `NACOS_ADDR` 为空时不建提示词客户端，也不拉启动配置。配了地址则启动必须拉到 `agent-bootstrap-infra.yaml`（连接/密钥，不热更）与 `agent-bootstrap.yaml`（业务旋钮，可热更），group `AGENT_PLATFORM`，缺一退出。允许键写在 `classpath:nacos-allowlist.yml`；非法热更拒收并保留上一份。提示词仍走 AI Prompt 监听，拉失败用兜底。不做服务发现。MCP：业务白名单前缀 `agentscope.runtime.mcp.servers`；用户进程 companion 已接线（空清单不连；`${ENV}` 占位；`required` 硬/软失败）；**不做 MCP 服务发现**；密钥不进 Nacos 明文。见 `docs/mcp-落地.md`。Sandbox：白名单前缀 `agentscope.runtime.sandbox`；默认关；`enabled=true` 时仅 companion 换 DockerFilesystem（缺 Store / `docker version` 硬失败）；echo 仍 Remote；Docker socket/凭证不进 Nacos。见 `docs/sandbox-落地.md`。Wakeup：白名单前缀 `agentscope.runtime.wakeup`；默认关；`enabled=true` 时用户进程启进程内 Bus + Dispatcher（仅 companion）；`POST /api/internal/wakeups` + `AGENTSCOPE_WAKEUP_TOKEN`；令牌不进业务热更明文。见 `docs/wakeup-落地.md`。
 
+- Nacos Skill：业务白名单前缀 `agentscope.runtime.skills`；只读外部 Skill 仓库默认关（`enabled=false`、`names=[]`、`cache-ttl-seconds=60`），`enabled=true` 且 `names` 非空时仅 companion 与 RAG 挂载；复用 `agentscope.nacos.*` 连接，60 秒 TTL 懒刷新、失败保留上次成功、明确缺失/移出清单移除；动态 Skill 仍关闭。见 [`docs/nacos-skill-runtime-落地.md`](../../docs/nacos-skill-runtime-落地.md)。
+
+- Nacos MCP 自动发现：业务白名单前缀 `agentscope.runtime.mcp.nacos`；只读 Nacos MCP 管理（`enabled=false` 默认关、`names=[]` 允许清单、`cache-ttl-seconds=60`），仅 companion 使用；允许清单里的远程 MCP（streamable HTTP/SSE）自动映射为运行时 `transport=http/sse`，60 秒 TTL 懒刷新、失败保留上次成功、明确缺失/移出清单移除；原手写 `agentscope.runtime.mcp.servers` 保留且同名优先；本地 stdio/npm/docker 包型不自动启动。见 [`docs/nacos-mcp-discovery-落地.md`](../../docs/nacos-mcp-discovery-落地.md)。
+
 `SPRING_DATASOURCE_URL`、`SPRING_DATASOURCE_USERNAME`、`AGENTSCOPE_REDIS_HOST`、`MILVUS_URI` 必须在环境里提供。密码用 `SPRING_DATASOURCE_PASSWORD`，可以为空。
 
 ## 测试

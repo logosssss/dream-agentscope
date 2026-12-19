@@ -57,7 +57,7 @@ class RedisUnavailableTest {
                 new ConcurrentRunGuard(cache, 120),
                 (tenant, user, session, agent, channel, text) -> {
                 },
-                (tenant, user, session, trigger, status, runId, requestId, clientIp, input, output, error, steps, started) -> {
+                (tenant, user, session, agent, trigger, status, runId, requestId, clientIp, input, output, error, steps, started) -> {
                 },
                 tenantId -> {
                 },

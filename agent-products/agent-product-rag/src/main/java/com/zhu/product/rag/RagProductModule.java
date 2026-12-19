@@ -4,6 +4,7 @@ import com.zhu.product.api.ProductModule;
 import com.zhu.runtime.application.turn.ResolvedChatModel;
 import com.zhu.runtime.infrastructure.agent.CatalogToolRegistrar;
 import com.zhu.runtime.infrastructure.agent.CatalogToolRegistrationReport;
+import com.zhu.runtime.infrastructure.agent.NacosSkillRepositoryProvider;
 import com.zhu.runtime.infrastructure.tool.KnowledgeSearchTool;
 import com.zhu.semantic.api.prompt.PlatformPrompt;
 import com.zhu.semantic.api.prompt.PromptService;
@@ -15,6 +16,7 @@ import io.agentscope.harness.agent.HarnessAgent;
 import java.util.List;
 import java.util.Map;
 import java.util.logging.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /**
@@ -46,6 +48,8 @@ public class RagProductModule implements ProductModule {
 
     private final CatalogToolRegistrar toolRegistrar = new CatalogToolRegistrar();
 
+    private NacosSkillRepositoryProvider nacosSkills;
+
     /**
      * @param chatModel    已解析的模型名（与搭子共用同一份运行配置）
      * @param prompts      平台提示词读取口（Nacos → 兜底）
@@ -61,6 +65,12 @@ public class RagProductModule implements ProductModule {
         this.prompts = prompts;
         this.catalog = catalog;
         this.productTools = productTools == null ? List.of() : List.copyOf(productTools);
+    }
+
+    /** Nacos 只读 Skill 仓库可选注入；手工单测不设时跳过。 */
+    @Autowired(required = false)
+    public void setNacosSkills(NacosSkillRepositoryProvider nacosSkills) {
+        this.nacosSkills = nacosSkills;
     }
 
     @Override
@@ -116,6 +126,10 @@ public class RagProductModule implements ProductModule {
      */
     @Override
     public void customize(HarnessAgent.Builder builder) {
+        String prompt = systemPrompt();
+        if (nacosSkills != null && nacosSkills.active()) {
+            prompt = prompt + "\n\n" + NacosSkillRepositoryProvider.SKILL_USAGE_HINT;
+        }
         builder.disableWebTools();
         builder.disableFilesystemTools();
         builder.disableMemoryTools();
@@ -124,8 +138,11 @@ public class RagProductModule implements ProductModule {
         builder.name("rag")
                 .agentId(AGENT_ID)
                 .model(chatModel.resolve(null))
-                .sysPrompt(systemPrompt())
+                .sysPrompt(prompt)
                 .maxIters(completion().maxIterations());
+        if (nacosSkills != null) {
+            nacosSkills.attach(builder);
+        }
     }
 
     /** 目录工具挂到本 Agent 的 Toolkit；经过滤后只会注册 knowledge_search。 */

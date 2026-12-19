@@ -1,0 +1,21 @@
+{
+  "protocolVersion": "0.3.0",
+  "name": "dream-rag",
+  "description": "Dream-SaaS 知识库问答：基于用户已上传的知识库检索相关内容，并给出带来源的问答回答。",
+  "url": "https://www.dream-saas.com/api/a2a/rag",
+  "preferredTransport": "JSONRPC",
+  "version": "1.0.0",
+  "capabilities": {
+    "streaming": true
+  },
+  "defaultInputModes": ["text"],
+  "defaultOutputModes": ["text"],
+  "skills": [
+    {
+      "id": "kb-qa",
+      "name": "知识库问答",
+      "description": "在用户的知识库范围内进行检索增强问答；支持多轮对话与知识库来源引用。",
+      "tags": ["rag", "knowledge-base", "qa"]
+    }
+  ]
+}

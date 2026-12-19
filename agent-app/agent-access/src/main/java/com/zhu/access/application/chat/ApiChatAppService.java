@@ -153,9 +153,14 @@ public class ApiChatAppService {
      * 额度通过后记会话。通道固定 API，标题用请求正文。
      */
     private void remember(ChatRequest request, AgentRequest agentRequest) {
-        String agentId = agentRequest.agentId();
-        String sessionAgentId = agentId == null || agentId.isBlank() ? semantics.agentId() : agentId;
+        String sessionAgentId = sessionAgentId(agentRequest);
         SessionTurn.remember(sessions, agentRequest, sessionAgentId, AccessChannel.API.name(), request.text());
+    }
+
+    /** 空白 agentId 由接入层归一化为 main 产品标识（会话/运行记录都写解析后的值）。 */
+    private String sessionAgentId(AgentRequest agentRequest) {
+        String agentId = agentRequest.agentId();
+        return agentId == null || agentId.isBlank() ? semantics.agentId() : agentId;
     }
 
     /**
@@ -178,6 +183,7 @@ public class ApiChatAppService {
                 sessions,
                 messages,
                 agentRequest,
+                sessionAgentId(agentRequest),
                 "API",
                 status,
                 runId,

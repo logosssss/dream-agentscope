@@ -33,6 +33,7 @@ class SessionTurnTest {
                 sessions,
                 messages,
                 request,
+                "docs-v1",
                 "USER",
                 RunLog.SUCCEEDED,
                 "run-1",
@@ -51,6 +52,7 @@ class SessionTurnTest {
         assertThat(sessions.channel).isEqualTo("WEB");
         assertThat(sessions.text).isEqualTo("shown");
         assertThat(runs.tenantId).isEqualTo("tenant-a");
+        assertThat(runs.agentId).isEqualTo("docs-v1");
         assertThat(runs.trigger).isEqualTo("USER");
         assertThat(runs.clientIp).isEqualTo("203.0.113.8");
         assertThat(messages.tenantId).isEqualTo("tenant-a");
@@ -83,6 +85,7 @@ class SessionTurnTest {
     /** 记下运行记录收到的租户和触发来源。 */
     private static final class RecordingRuns implements RunLog {
         private String tenantId;
+        private String agentId;
         private String trigger;
         private String clientIp;
 
@@ -92,6 +95,7 @@ class SessionTurnTest {
                 String tenantId,
                 String userId,
                 String sessionId,
+                String agentId,
                 String trigger,
                 String status,
                 String runId,
@@ -103,6 +107,7 @@ class SessionTurnTest {
                 List<RunStep> steps,
                 long startedNanos) {
             this.tenantId = tenantId;
+            this.agentId = agentId;
             this.trigger = trigger;
             this.clientIp = clientIp;
         }

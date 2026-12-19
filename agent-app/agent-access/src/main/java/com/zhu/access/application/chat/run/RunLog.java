@@ -29,6 +29,7 @@ public interface RunLog {
             String tenantId,
             String userId,
             String sessionId,
+            String agentId,
             String trigger,
             String status,
             String runId,

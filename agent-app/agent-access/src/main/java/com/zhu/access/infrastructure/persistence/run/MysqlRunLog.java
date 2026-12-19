@@ -27,6 +27,10 @@ public class MysqlRunLog implements RunLog {
 
     private static final int MODEL_LIMIT = 128;
 
+    private static final int AGENT_LIMIT = 128;
+
+    private static final String DEFAULT_AGENT = "companion-v1";
+
     private static final int ERROR_LIMIT = 64;
 
     private static final int TOOL_LIMIT = 128;
@@ -63,6 +67,7 @@ public class MysqlRunLog implements RunLog {
             String tenantId,
             String userId,
             String sessionId,
+            String agentId,
             String trigger,
             String status,
             String runId,
@@ -83,6 +88,7 @@ public class MysqlRunLog implements RunLog {
         row.setTenantId(tenantId == null ? "" : tenantId);
         row.setUserId(userId);
         row.setSessionId(sessionId);
+        row.setAgentId(limit(agentId == null || agentId.isBlank() ? DEFAULT_AGENT : agentId, AGENT_LIMIT));
         row.setRequestId(limit(requestId, REQUEST_ID_LIMIT));
         row.setClientIp(clientIp == null || clientIp.isBlank() ? null : limit(clientIp, 45));
         row.setTriggerType(trigger == null || trigger.isBlank() ? "USER" : trigger);

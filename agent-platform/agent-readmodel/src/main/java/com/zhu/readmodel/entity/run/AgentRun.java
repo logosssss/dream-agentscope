@@ -27,6 +27,9 @@ public class AgentRun {
     /** 会话。 */
     private String sessionId;
 
+    /** 这次运行所属的 Agent（companion-v1 / rag-v1 / echo-v1 等）。 */
+    private String agentId;
+
     /** 调用方请求号。跟着 X-Request-Id 走，空表示调用方没带。 */
     private String requestId;
 
@@ -108,6 +111,16 @@ public class AgentRun {
     /** 写入会话。 */
     public void setSessionId(String sessionId) {
         this.sessionId = sessionId;
+    }
+
+    /** 所属 Agent。 */
+    public String getAgentId() {
+        return agentId;
+    }
+
+    /** 写入所属 Agent。 */
+    public void setAgentId(String agentId) {
+        this.agentId = agentId;
     }
 
     /** 请求号。 */

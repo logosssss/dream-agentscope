@@ -45,6 +45,7 @@ class MybatisAdminRunQueryTest {
         RunRow mapped = result.get(0);
         assertThat(mapped.runId()).isEqualTo("run-1");
         assertThat(mapped.status()).isEqualTo("FAILED");
+        assertThat(mapped.agentId()).isEqualTo("rag-v1");
         assertThat(mapped.requestId()).isEmpty();
         assertThat(mapped.clientIp()).isEmpty();
         assertThat(mapped.startedAt()).isEqualTo("2026-11-23T12:00:00");
@@ -75,6 +76,7 @@ class MybatisAdminRunQueryTest {
 
         assertThat(detail).isNotNull();
         assertThat(detail.requestId()).isEqualTo("req-2");
+        assertThat(detail.agentId()).isEqualTo("rag-v1");
         assertThat(detail.clientIp()).isEmpty();
         assertThat(detail.steps()).hasSize(1);
         assertThat(detail.steps().get(0).toolId()).isEqualTo("knowledge_search");
@@ -106,6 +108,7 @@ class MybatisAdminRunQueryTest {
         row.setTenantId("demo");
         row.setUserId("u-1");
         row.setSessionId("s-1");
+        row.setAgentId("rag-v1");
         row.setRequestId(requestId);
         row.setTriggerType("USER");
         row.setStatus("FAILED");

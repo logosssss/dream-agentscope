@@ -29,6 +29,7 @@ class TurnRecorderTest {
                 "t",
                 "u",
                 "s",
+                "companion-v1",
                 "USER",
                 RunLog.SUCCEEDED,
                 "  ",
@@ -42,6 +43,7 @@ class TurnRecorderTest {
                 linked::set);
 
         assertThat(runs.runId).isNotBlank();
+        assertThat(runs.agentId).isEqualTo("companion-v1");
         assertThat(runs.inputSummary).isEqualTo("hello world");
         assertThat(sessions.runId).isEqualTo(runs.runId);
         assertThat(messages.userText).isEqualTo("hello\nworld");
@@ -63,6 +65,7 @@ class TurnRecorderTest {
                 "t",
                 "u",
                 "s",
+                "companion-v1",
                 "API",
                 RunLog.SUCCEEDED,
                 "run-1",
@@ -86,6 +89,7 @@ class TurnRecorderTest {
                 "t",
                 "u",
                 "s",
+                "companion-v1",
                 "API",
                 RunLog.FAILED,
                 "run-2",
@@ -110,6 +114,7 @@ class TurnRecorderTest {
                 "t",
                 "u",
                 "s",
+                "companion-v1",
                 "USER",
                 RunLog.SUCCEEDED,
                 "run-3",
@@ -127,6 +132,7 @@ class TurnRecorderTest {
     private static final class FakeRuns implements RunLog {
         private boolean fail;
         private String runId;
+        private String agentId;
         private String inputSummary;
 
         @Override
@@ -134,6 +140,7 @@ class TurnRecorderTest {
                 String tenantId,
                 String userId,
                 String sessionId,
+                String agentId,
                 String trigger,
                 String status,
                 String runId,
@@ -148,6 +155,7 @@ class TurnRecorderTest {
                 throw new IllegalStateException("db");
             }
             this.runId = runId;
+            this.agentId = agentId;
             this.inputSummary = inputSummary;
         }
     }

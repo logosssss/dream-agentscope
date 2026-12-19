@@ -117,7 +117,7 @@ class ChatRunTest {
     void recordFailureDoesNotHideReply() {
         AgentExecutor executor = mock(AgentExecutor.class);
         when(executor.execute(any())).thenReturn(new AgentResponse("run-2", "ok"));
-        RunLog runs = (tenant, user, session, trigger, status, runId, requestId, clientIp, input, output, error, steps, started) -> {
+        RunLog runs = (tenant, user, session, agent, trigger, status, runId, requestId, clientIp, input, output, error, steps, started) -> {
             throw new IllegalStateException("db down");
         };
         ChatAppService chats = service(executor, runs, (tenant, user, session, agent, channel, text) -> {
@@ -303,6 +303,8 @@ class ChatRunTest {
 
         private String trigger;
 
+        private String agentId;
+
         private String input;
 
         private String output;
@@ -317,6 +319,7 @@ class ChatRunTest {
                 String tenantId,
                 String userId,
                 String sessionId,
+                String agentId,
                 String trigger,
                 String status,
                 String runId,
@@ -328,6 +331,7 @@ class ChatRunTest {
                 List<RunStep> steps,
                 long startedNanos) {
             this.trigger = trigger;
+            this.agentId = agentId;
             this.status = status;
             this.runId = runId;
             this.requestId = requestId;

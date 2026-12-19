@@ -1,0 +1,27 @@
+{
+  "protocolVersion": "0.3.0",
+  "name": "dream-companion",
+  "description": "Dream-SaaS 智能搭子：面向平台用户的通用对话助手，可检索平台设计文档、落地记录与架构说明并给出引用。",
+  "url": "https://www.dream-saas.com/api/a2a/companion",
+  "preferredTransport": "JSONRPC",
+  "version": "1.0.0",
+  "capabilities": {
+    "streaming": true
+  },
+  "defaultInputModes": ["text"],
+  "defaultOutputModes": ["text"],
+  "skills": [
+    {
+      "id": "chat",
+      "name": "日常对话",
+      "description": "围绕用户问题自然对话，遵守智能搭子的人设与安全边界。",
+      "tags": ["chat", "companion"]
+    },
+    {
+      "id": "docs-search",
+      "name": "平台文档检索",
+      "description": "问题涉及平台设计文档、落地记录或架构说明时，检索文档并返回带文档链接的说明。",
+      "tags": ["docs", "search", "citation"]
+    }
+  ]
+}

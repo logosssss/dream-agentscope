@@ -226,6 +226,7 @@ onMounted(() => {
           <tr>
             <th class="px-3 py-2 font-medium">时间</th>
             <th class="px-3 py-2 font-medium">状态</th>
+            <th class="px-3 py-2 font-medium">Agent</th>
             <th class="px-3 py-2 font-medium">运行号</th>
             <th class="px-3 py-2 font-medium">请求号</th>
             <th class="px-3 py-2 font-medium">用户</th>
@@ -237,7 +238,7 @@ onMounted(() => {
         </thead>
         <tbody>
           <tr v-if="!runs.length">
-            <td class="px-3 py-6 text-center text-[var(--color-text-muted)]" colspan="9">没有符合条件的运行。</td>
+            <td class="px-3 py-6 text-center text-[var(--color-text-muted)]" colspan="10">没有符合条件的运行。</td>
           </tr>
           <tr
             v-for="row in runs"
@@ -247,6 +248,7 @@ onMounted(() => {
           >
             <td class="px-3 py-2 whitespace-nowrap">{{ time(row.startedAt) }}</td>
             <td class="px-3 py-2" :class="statusClass(row.status)">{{ row.status }}</td>
+            <td class="px-3 py-2 font-mono text-xs">{{ row.agentId || '—' }}</td>
             <td class="px-3 py-2 font-mono text-xs">{{ row.runId }}</td>
             <td class="px-3 py-2 font-mono text-xs">{{ row.requestId || '—' }}</td>
             <td class="px-3 py-2">{{ row.userId }}</td>
@@ -264,7 +266,7 @@ onMounted(() => {
         <div>
           <h3 class="font-semibold text-[var(--color-text-main)]">运行 {{ selected.runId }}</h3>
           <p class="mt-1 text-sm text-[var(--color-text-muted)]">
-            {{ selected.triggerType }} · {{ selected.model }} · {{ time(selected.startedAt) }} →
+            {{ selected.agentId || '—' }} · {{ selected.triggerType }} · {{ selected.model }} · {{ time(selected.startedAt) }} →
             {{ time(selected.finishedAt) }}
           </p>
         </div>
@@ -281,6 +283,10 @@ onMounted(() => {
         <div>
           <dt class="text-[var(--color-text-muted)]">状态</dt>
           <dd :class="statusClass(selected.status)">{{ selected.status }}</dd>
+        </div>
+        <div>
+          <dt class="text-[var(--color-text-muted)]">Agent</dt>
+          <dd class="font-mono text-xs">{{ selected.agentId || '—' }}</dd>
         </div>
         <div>
           <dt class="text-[var(--color-text-muted)]">错误码</dt>

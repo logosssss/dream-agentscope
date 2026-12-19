@@ -43,6 +43,11 @@
 | [RAG 检索详情](./rag-retrieval-details-落地.md) | `/rag` 回答级检索详情：向量相似度 + rerank 分数、实时 SSE、历史回放（`kb_retrieval_trace`） |
 | [用户端 RAG 评测](./rag-eval-落地.md) | `/eval` 数据集/用例、后台逐题评测、LLM Judge 四维、Hit@K/MRR、人工改判（`rag_eval_*`） |
 | [提示词接入 Nacos Prompt 管理](./prompt-nacos-落地.md) | 4 条提示词由 Nacos 控制台唯一维护（latest 热更新、代码兜底）；管理端只读「Prompt 状态」；下线仓库发布工具 |
+| [Nacos Agent 管理目录登记](./nacos-agent-registry-落地.md) | 控制台手工发布 `dream-companion` / `dream-rag` 的 A2A AgentCard 与声明地址；本期不注册运行端点，附二期 A2A 路线 |
+| [Nacos Skill 管理目录登记](./nacos-skill-registry-落地.md) | `dream-saas-guide` 平台使用指南 Skill（1.0.0）上传发布到 Nacos Skill 管理（PUBLIC）；仓库留源稿/ZIP，不接 Agent 运行时 |
+| [Nacos Skill 接入 Agent 运行时](./nacos-skill-runtime-落地.md) | companion / RAG 挂载 Nacos 只读 Skill 仓库：允许清单、60s TTL 懒刷新、失败保留上次成功、明确缺失移除；动态 Skill 继续关闭 |
+| [Nacos MCP 管理自动发现接入 companion](./nacos-mcp-discovery-落地.md) | companion 只读 Nacos MCP 管理（允许清单、60s TTL、失败降级、手写 servers 保留且优先）；只自动接远程 http/sse，RAG 不挂 |
+| [百炼第三方模型接入（provider bailian）](./bailian-model-provider-落地.md) | 新增 `bailian:模型名` provider，走百炼 OpenAI 兼容模式，支持 glm-5.4 / kimi-k3.1-pro / deepseek-v4.1-flash-* / qwen4-35b-a3b 等；原 `dashscope:` 仍服务 Qwen 原生模型 |
 | [Permission Gate](./permission-gate-落地.md) | 工具级放行 / 询问 / 拒绝 |
 | [Permission Engine](./permission-engine-落地.md) | 规则编译与热更校验 |
 | [Compaction](./compaction-落地.md) | 上下文压缩接入 |

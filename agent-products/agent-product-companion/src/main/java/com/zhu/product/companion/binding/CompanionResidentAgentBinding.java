@@ -9,6 +9,8 @@ import com.zhu.runtime.infrastructure.agent.CatalogToolRegistrar;
 import com.zhu.runtime.infrastructure.agent.CompanionMiddlewareChain;
 import com.zhu.runtime.infrastructure.agent.CompanionSandboxFilesystem;
 import com.zhu.runtime.infrastructure.agent.McpToolsConfigFactory;
+import com.zhu.runtime.infrastructure.agent.NacosMcpRepositoryProvider;
+import com.zhu.runtime.infrastructure.agent.NacosSkillRepositoryProvider;
 import com.zhu.runtime.infrastructure.agent.WorkspaceFilesystem;
 import com.zhu.semantic.api.prompt.PlatformPrompt;
 import com.zhu.semantic.api.prompt.PromptService;
@@ -27,6 +29,7 @@ import io.agentscope.harness.agent.tools.ToolsConfig;
 import java.util.List;
 import java.util.Map;
 import java.util.logging.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
@@ -70,6 +73,10 @@ public class CompanionResidentAgentBinding implements ProductModule {
 
     private final PromptService prompts;
 
+    private NacosSkillRepositoryProvider nacosSkills;
+
+    private NacosMcpRepositoryProvider nacosMcp;
+
     private final CatalogToolRegistrar toolRegistrar = new CatalogToolRegistrar();
 
     /**
@@ -98,6 +105,18 @@ public class CompanionResidentAgentBinding implements ProductModule {
         this.companionMiddlewares = companionMiddlewares;
         this.productTools = productTools == null ? List.of() : List.copyOf(productTools);
         this.prompts = prompts;
+    }
+
+    /** Nacos 只读 Skill 仓库可选注入；手工单测不设时跳过，不影响既有装配。 */
+    @Autowired(required = false)
+    public void setNacosSkills(NacosSkillRepositoryProvider nacosSkills) {
+        this.nacosSkills = nacosSkills;
+    }
+
+    /** Nacos MCP 自动发现可选注入；手工单测不设时跳过。 */
+    @Autowired(required = false)
+    public void setNacosMcp(NacosMcpRepositoryProvider nacosMcp) {
+        this.nacosMcp = nacosMcp;
     }
 
     @Override
@@ -149,24 +168,34 @@ public class CompanionResidentAgentBinding implements ProductModule {
     @Override
     public void customize(HarnessAgent.Builder builder) {
         String id = agentId();
+        String prompt = systemPrompt();
+        if (nacosSkills != null && nacosSkills.active()) {
+            prompt = prompt + "\n\n" + NacosSkillRepositoryProvider.SKILL_USAGE_HINT;
+        }
         if (!properties.getWebTools().isEnabled()) {
             builder.disableWebTools();
         }
         builder.name(properties.getName())
                 .agentId(id)
                 .model(chatModel.resolve(null))
-                .sysPrompt(systemPrompt())
+                .sysPrompt(prompt)
                 .maxIters(completion().maxIterations());
         if (properties.getWorkspace() != null && !properties.getWorkspace().isBlank()) {
             builder.workspace(properties.getWorkspace());
         }
         builder.subagent(subagentProbe());
         ToolsConfig mcpTools = McpToolsConfigFactory.createOrNull(properties.getMcp());
+        if (nacosMcp != null) {
+            mcpTools = nacosMcp.mergeInto(mcpTools);
+        }
         if (mcpTools != null) {
             builder.toolsConfig(mcpTools);
             builder.mcpServerRegistrationListener(MCP_LISTENER);
         }
         applyCompanionFilesystem(builder);
+        if (nacosSkills != null) {
+            nacosSkills.attach(builder);
+        }
         companionMiddlewares.apply(builder);
     }
 

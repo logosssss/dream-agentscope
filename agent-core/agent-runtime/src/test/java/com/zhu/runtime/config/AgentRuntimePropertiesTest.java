@@ -72,4 +72,61 @@ class AgentRuntimePropertiesTest {
         assertThatCode(properties::validate).doesNotThrowAnyException();
         assertThat(properties.getMaxIters()).isEqualTo(1);
     }
+
+    /** Nacos Skill 一期默认关闭，默认配置必须能直接启动。 */
+    @Test
+    void nacosSkillsDefaultDisabledWithValidTtl() {
+        AgentRuntimeProperties properties = new AgentRuntimeProperties();
+
+        assertThat(properties.getSkills().getNacos().isEnabled()).isFalse();
+        assertThat(properties.getSkills().getNacos().getNames()).isEmpty();
+        assertThat(properties.getSkills().getNacos().getCacheTtlSeconds()).isEqualTo(60);
+        assertThatCode(properties::validate).doesNotThrowAnyException();
+    }
+
+    /** 允许清单里的名字不合法或 TTL 非正数，热更整包拒绝并回滚。 */
+    @Test
+    void invalidNacosSkillsConfigIsRejected() {
+        AgentRuntimeProperties properties = new AgentRuntimeProperties();
+        properties.getSkills().getNacos().setNames(java.util.List.of("Bad_Name"));
+        assertThatThrownBy(properties::validate)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("agentscope.runtime.skills.nacos.names");
+
+        AgentRuntimeProperties ttl = new AgentRuntimeProperties();
+        ttl.getSkills().getNacos().setCacheTtlSeconds(0);
+        assertThatThrownBy(ttl::validate)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("agentscope.runtime.skills.nacos.cache-ttl-seconds");
+    }
+
+    /** Nacos MCP 自动发现默认关闭，清单为空、TTL 默认 60。 */
+    @Test
+    void nacosMcpDiscoveryDefaultsDisabledWithValidTtl() {
+        AgentRuntimeProperties properties = new AgentRuntimeProperties();
+
+        assertThat(properties.getMcp().getNacos().isEnabled()).isFalse();
+        assertThat(properties.getMcp().getNacos().getNames()).isEmpty();
+        assertThat(properties.getMcp().getNacos().getCacheTtlSeconds()).isEqualTo(60);
+        assertThatCode(properties::validate).doesNotThrowAnyException();
+        // Nacos MCP 名字可以含点/斜杠（如 ai.sidetrip.connect/weather），与 Skill 名规则不同。
+        properties.getMcp().getNacos().setNames(java.util.List.of("ai.sidetrip.connect/weather"));
+        assertThatCode(properties::validate).doesNotThrowAnyException();
+    }
+
+    /** MCP 允许清单里的空/带空白名字与非法 TTL 会被拒绝。 */
+    @Test
+    void invalidNacosMcpConfigIsRejected() {
+        AgentRuntimeProperties properties = new AgentRuntimeProperties();
+        properties.getMcp().getNacos().setNames(java.util.List.of("bad name"));
+        assertThatThrownBy(properties::validate)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("agentscope.runtime.mcp.nacos.names");
+
+        AgentRuntimeProperties ttl = new AgentRuntimeProperties();
+        ttl.getMcp().getNacos().setCacheTtlSeconds(0);
+        assertThatThrownBy(ttl::validate)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("agentscope.runtime.mcp.nacos.cache-ttl-seconds");
+    }
 }
