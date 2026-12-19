@@ -1,0 +1,18 @@
+[Unit]
+Description=howtocook-mcp HTTP MCP (loopback only)
+After=network.target
+
+[Service]
+Type=simple
+User=dream
+Group=dream
+WorkingDirectory=/opt/dream-agentscope/howtocook
+ExecStart=/usr/bin/node --require /opt/dream-agentscope/deploy/howtocook/loopback-preload.cjs /opt/dream-agentscope/howtocook/node_modules/howtocook-mcp/build/index.js --transport http --port 18080
+Restart=always
+RestartSec=3
+# Defense in depth: allow only loopback even though the preload already binds 127.0.0.1.
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+[Install]
+WantedBy=multi-user.target

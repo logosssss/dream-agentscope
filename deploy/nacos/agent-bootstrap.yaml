@@ -47,6 +47,8 @@ agentscope:
         enabled: true
         names:
           - ai.sidetrip.connect/weather
+          # 本地/现网需各自常驻 127.0.0.1:18080 的 howtocook-mcp，见 docs/howtocook-mcp-落地.md
+          - howtocook
         cache-ttl-seconds: 60
       servers:
         github:

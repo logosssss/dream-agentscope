@@ -48,6 +48,7 @@
 | [Nacos Skill 接入 Agent 运行时](./nacos-skill-runtime-落地.md) | companion / RAG 挂载 Nacos 只读 Skill 仓库：允许清单、60s TTL 懒刷新、失败保留上次成功、明确缺失移除；动态 Skill 继续关闭 |
 | [Nacos MCP 管理自动发现接入 companion](./nacos-mcp-discovery-落地.md) | companion 只读 Nacos MCP 管理（允许清单、60s TTL、失败降级、手写 servers 保留且优先）；只自动接远程 http/sse，RAG 不挂 |
 | [百炼第三方模型接入（provider bailian）](./bailian-model-provider-落地.md) | 新增 `bailian:模型名` provider，走百炼 OpenAI 兼容模式，支持 glm-5.4 / kimi-k3.1-pro / deepseek-v4.1-flash-* / qwen4-35b-a3b 等；原 `dashscope:` 仍服务 Qwen 原生模型 |
+| [菜谱 MCP（howtocook）接入 companion](./howtocook-mcp-落地.md) | 搭子生活服务补“今天吃什么/菜谱推荐”：本地 127.0.0.1:18080 常驻 howtocook-mcp HTTP（只回环），Nacos MCP 自动发现 + 5 个工具 + 忌口/过敏记忆规则；现网部署步骤待执行 |
 | [Permission Gate](./permission-gate-落地.md) | 工具级放行 / 询问 / 拒绝 |
 | [Permission Engine](./permission-engine-落地.md) | 规则编译与热更校验 |
 | [Compaction](./compaction-落地.md) | 上下文压缩接入 |
