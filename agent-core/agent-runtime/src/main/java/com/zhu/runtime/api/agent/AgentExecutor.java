@@ -38,4 +38,10 @@ public interface AgentExecutor {
      * API Channel 流式执行一轮。契约同 {@link #stream}。
      */
     Flux<AgentStreamEvent> streamApi(AgentRequest request);
+
+    /**
+     * 显式指定的 agentId 是否允许进入通用对话：已注册的产品（含 main）或 echo 探针。
+     * 空白标识由接入层当作 main 处理；只走专有入口的产品（如 docs-v1）由接入层另行拒绝。
+     */
+    boolean supportsChatAgent(String agentId);
 }

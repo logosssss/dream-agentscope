@@ -286,6 +286,15 @@ export interface KnowledgeBaseItem {
   createdAt: string | null
 }
 
+/**
+ * GET /api/kb/limits。当前生效的上限（字节）。
+ * maxFileBytes 为 -1 表示不限；maxContentBytes 是粘贴/抽取后的正文上限。
+ */
+export interface KnowledgeLimits {
+  maxFileBytes: number
+  maxContentBytes: number
+}
+
 /** GET /api/kb/{kbId}。带创建时间，不读文档。 */
 export interface KnowledgeBaseDetail {
   kbId: string
@@ -431,4 +440,130 @@ export interface DocsCitation {
 export interface DocsAskResult {
   answer: string
   citations: DocsCitation[]
+}
+
+// ------------------------------------------------------------------ 检索详情
+
+/** 一次 knowledge_search 命中。分数 0~1，越高越好；未走该路时为 null。 */
+export interface KnowledgeRetrievalHit {
+  rank: number
+  chunkId: string
+  kbId: string
+  docId: string
+  version: number
+  titleHint: string | null
+  chunkIndex: number
+  content: string
+  paths: string[]
+  vectorScore: number | null
+  rerankScore: number | null
+}
+
+/** 一次 knowledge_search 的详情（SSE 的 knowledge_retrieval 事件或历史回读）。 */
+export interface KnowledgeRetrievalDetail {
+  runId: string | null
+  sessionId: string | null
+  agentId: string | null
+  callNo: number
+  query: string
+  degraded: boolean
+  elapsedMs: number
+  hits: KnowledgeRetrievalHit[]
+}
+
+/** GET /api/kb/documents/{docId}/content。当前最新一版的完整正文与元数据。 */
+export interface KnowledgeDocumentContent {
+  docId: string
+  version: number
+  kbId: string
+  agentId: string
+  title: string | null
+  status: string
+  errorMsg: string | null
+  content: string
+  createdAt: string | null
+  updatedAt: string | null
+}
+
+// ---------------------------------------------------------------- 用户端评测
+
+export interface RagEvalDatasetView {
+  datasetId: string
+  name: string
+  description: string | null
+  caseCount: number
+  createdAt: string | null
+  updatedAt: string | null
+}
+
+export interface RagEvalCaseView {
+  caseId: string
+  datasetId: string
+  caseNo: number
+  question: string
+  expectedAnswer: string | null
+  expectedDocIds: string[]
+  category: string | null
+}
+
+export interface RagEvalRunSummary {
+  evalRunId: string
+  datasetId: string
+  datasetName: string | null
+  judgeModel: string
+  status: string
+  totalCases: number
+  completedCases: number
+  avgRelevance: number | null
+  avgFaithfulness: number | null
+  avgHallucination: number | null
+  avgToxicity: number | null
+  avgAnswerScore: number | null
+  hitAtK: number | null
+  mrr: number | null
+  autoPassRate: number | null
+  finalPassRate: number | null
+  avgLatencyMs: number | null
+  totalTokens: number
+  totalCost: number | null
+  errorMsg: string | null
+  createdAt: string | null
+  startedAt: string | null
+  finishedAt: string | null
+}
+
+export interface RagEvalItemView {
+  itemId: string
+  caseId: string | null
+  caseNo: number
+  question: string
+  expectedAnswer: string | null
+  expectedDocIds: string[]
+  category: string | null
+  status: string
+  errorMsg: string | null
+  actualAnswer: string | null
+  relevance: number | null
+  faithfulness: number | null
+  hallucination: number | null
+  toxicity: number | null
+  judgeReason: string | null
+  hit: boolean | null
+  hitRank: number | null
+  mrr: number | null
+  avgVectorScore: number | null
+  avgRerankScore: number | null
+  retrievalCalls: number
+  latencyMs: number | null
+  tokens: number
+  costAmount: number | null
+  autoPass: boolean | null
+  finalPass: boolean | null
+  manualOverride: boolean
+  retrievals: KnowledgeRetrievalDetail[]
+}
+
+export interface RagEvalRunDetail {
+  run: RagEvalRunSummary
+  items: RagEvalItemView[]
 }

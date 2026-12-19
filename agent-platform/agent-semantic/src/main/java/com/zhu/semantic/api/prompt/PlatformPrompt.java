@@ -12,6 +12,9 @@ public final class PlatformPrompt {
     /** 搭子主对话提示词。请求体不能改这条。 */
     public static final String SYSTEM_KEY = "prompt.companion.system";
 
+    /** 知识库问答（rag-v1）提示词。与搭子分开一条键，互不影响。 */
+    public static final String RAG_SYSTEM_KEY = "prompt.rag.system";
+
     /**
      * 外部配置没有这条键时的兜底。和仓库里的模板一致，不能是空串。
      */
@@ -31,7 +34,10 @@ public final class PlatformPrompt {
      * 没有登记的键返回 null，仓库里的模板因此不能单独加变量。
      */
     public static Set<String> allowedVariables(String key) {
-        if (SYSTEM_KEY.equals(key) || CRISIS_KEY.equals(key) || "prompt.platform.system".equals(key)) {
+        if (SYSTEM_KEY.equals(key)
+                || RAG_SYSTEM_KEY.equals(key)
+                || CRISIS_KEY.equals(key)
+                || "prompt.platform.system".equals(key)) {
             return Set.of();
         }
         return null;

@@ -33,12 +33,13 @@ public class SessionController {
     /**
      * 没有用户或账号不可用时拒绝，避免把别人的会话交出去。
      * Redis 不可用时服务会改查 MySQL，这里不另做降级。
+     * agentId 为空时默认搭子（companion-v1），老调用行为不变。
      */
     @GetMapping("/api/sessions")
-    public ApiResult<List<SessionSummary>> list() {
+    public ApiResult<List<SessionSummary>> list(@RequestParam(required = false) String agentId) {
         accounts.requireActive();
         String tenantId = TenantContext.get() == null ? "" : TenantContext.get();
-        return ApiResult.ok(sessions.list(tenantId, UserContext.get()));
+        return ApiResult.ok(sessions.list(tenantId, UserContext.get(), agentId));
     }
 
     /**

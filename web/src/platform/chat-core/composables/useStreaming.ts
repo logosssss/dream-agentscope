@@ -1,6 +1,6 @@
 import { authHeaders, withRequestId } from '@/shared/api/http'
 import { clearSession } from '@/shared/auth/session'
-import type { AgentStreamEvent, ChatStreamRequest } from '@/shared/types/api.types'
+import type { AgentStreamEvent, ChatStreamRequest, KnowledgeRetrievalDetail } from '@/shared/types/api.types'
 
 /**
  * SSE 流式消费。只把 text_block_delta 交给业务追加正文。
@@ -20,6 +20,8 @@ export const STREAM_EVENT = {
   ERROR: 'error',
   TOOL_CALL_START: 'tool_call_start',
   REQUIRE_USER_CONFIRM: 'require_user_confirm',
+  /** 一次知识检索的详情（text 是 JSON）。只给 /rag 展示与评测采集，不进正文。 */
+  RETRIEVAL: 'knowledge_retrieval',
 } as const
 
 /** 默认空闲上限：这么久没收到任何字节就判定连接挂死。 */
@@ -51,6 +53,8 @@ export interface StreamHandlers {
   onGap?: (missing: number) => void
   /** 流正常或中止结束后回调 */
   onDone?: () => void
+  /** 一次 knowledge_search 执行完的检索详情（实时）。 */
+  onRetrieval?: (detail: KnowledgeRetrievalDetail) => void
 }
 
 /** startStream 的可调项。 */
@@ -244,6 +248,15 @@ function dispatchSseBlock(block: string, handlers: StreamHandlers, state: SeqSta
   }
   if (type === STREAM_EVENT.GENERATING) {
     handlers.onGenerating?.()
+    return
+  }
+  if (type === STREAM_EVENT.RETRIEVAL) {
+    try {
+      const detail = JSON.parse(text) as KnowledgeRetrievalDetail
+      handlers.onRetrieval?.(detail)
+    } catch {
+      // 详情解析失败只丢这一块展示，不影响正文。
+    }
     return
   }
   if (type === STREAM_EVENT.DELTA) {

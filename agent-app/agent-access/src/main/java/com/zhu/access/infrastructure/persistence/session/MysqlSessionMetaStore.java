@@ -33,10 +33,12 @@ public class MysqlSessionMetaStore implements SessionMetaStore {
      * 空租户写成空串，和唯一键对齐。时间用 UTC，不带时区。
      */
     @Override
-    public void touch(String tenantId, String userId, String sessionId, String channel, String title) {
+    public void touch(
+            String tenantId, String userId, String sessionId, String agentId, String channel, String title) {
         SessionMeta row = new SessionMeta();
         row.setTenantId(tenantId == null ? "" : tenantId);
         row.setUserId(userId);
+        row.setAgentId(agentId);
         row.setSessionId(sessionId);
         row.setChannel(channel == null || channel.isBlank() ? "WEB" : channel);
         row.setTitle(title == null ? "" : title);
@@ -46,9 +48,9 @@ public class MysqlSessionMetaStore implements SessionMetaStore {
 
     /** 只交出列表字段。没有活动时间时用空串。 */
     @Override
-    public List<SessionSummary> list(String tenantId, String userId) {
+    public List<SessionSummary> list(String tenantId, String userId, String agentId) {
         String tenant = tenantId == null ? "" : tenantId;
-        List<SessionMeta> rows = sessions.listActive(tenant, userId);
+        List<SessionMeta> rows = sessions.listActive(tenant, userId, agentId);
         List<SessionSummary> result = new ArrayList<>(rows.size());
         for (SessionMeta row : rows) {
             String active = row.getLastActiveAt() == null ? "" : TIME.format(row.getLastActiveAt());

@@ -7,7 +7,9 @@ export const companionAgent: AgentRegistration = {
   id: 'companion-v1',
   slug: 'companion',
   name: '智能搭子',
+  description: '通用对话 · 工具调用与记忆',
   icon: 'Heart',
   themeColor: '#ec4899',
+  knowledgeBase: true,
   component: () => import('./views/CompanionView.vue'),
 }

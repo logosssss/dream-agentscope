@@ -117,9 +117,24 @@ public class ChannelGateway implements AgentExecutor, ResidentAgentReloader {
     }
 
     /**
+     * 显式指定的 agentId 是否允许进入通用对话：已注册的产品（含 main）或 echo 探针。
+     * 空白由接入层当作 main 处理；只走专有入口的产品（如 docs-v1）由接入层另行拒绝。
+     */
+    @Override
+    public boolean supportsChatAgent(String agentId) {
+        if (agentId == null || agentId.isBlank()) {
+            return false;
+        }
+        if (HarnessAgentFactory.ECHO_AGENT_ID.equals(agentId)) {
+            return true;
+        }
+        return products.find(agentId) != null;
+    }
+
+    /**
      * WEB 同步一轮（ChatUi）。发送参数要带上这一轮的运行号，审计中间件才挂得住行。
      * 带图时先发多模态 Msg；失败则降级纯文本重试，不自动换模。
-     * 请求里的 agentId 为空或等于 main 时不改路由；WEB 入口在接入层就把 agentId 清空。
+     * 请求里的 agentId 为空或等于 main 时不改路由；显式且已注册的标识按它路由。
      */
     @Override
     public AgentResponse execute(AgentRequest request) {
@@ -167,7 +182,7 @@ public class ChannelGateway implements AgentExecutor, ResidentAgentReloader {
                             ChatUiAttempt attempt = ChatUiAttempt.open(options(request, runId, signals), request);
                             return attempt.stream(
                                     (opts, msg) -> watch(
-                                            channel().sendStream(opts, msg), request, runId, startedNanos, context),
+                                            channel().sendStream(opts, msg), request, runId, startedNanos, context, signals),
                                     error -> log.warning(() -> "vision stream failed, degrade to text: "
                                             + error.getClass().getSimpleName()));
                         })
@@ -198,7 +213,8 @@ public class ChannelGateway implements AgentExecutor, ResidentAgentReloader {
                                     request,
                                     runId,
                                     startedNanos,
-                                    context);
+                                    context,
+                                    signals);
                         })
                 .doFinally(signal -> metrics.turn(TurnMetrics.CHANNEL_API, outcomeOf(signal), System.nanoTime() - started));
     }
@@ -216,17 +232,22 @@ public class ChannelGateway implements AgentExecutor, ResidentAgentReloader {
 
     /**
      * 先记账再映射。待确认和用量看框架原事件，调用方看护栏之后的片段。
+     * 本轮 knowledge_search 发出的检索详情（TurnSignals 通道）并进同一事件流；
+     * 主事件流终止（完成/失败/取消）时收口检索通道，避免合并后的流挂住。
      */
     private Flux<AgentStreamEvent> watch(
             Flux<? extends AgentEvent> raw,
             AgentRequest request,
             String runId,
             long started,
-            RuntimeContext context) {
-        return WatchedStream.of(
+            RuntimeContext context,
+            TurnSignals signals) {
+        Flux<AgentStreamEvent> main = WatchedStream.of(
                 raw,
                 event -> onStreamEvent(request, runId, started, event),
-                event -> turns.mapStreamEvent(event, context));
+                event -> turns.mapStreamEvent(event, context))
+                .doFinally(signal -> signals.completeRetrievalEvents());
+        return Flux.merge(main, signals.retrievalEvents());
     }
 
     /**

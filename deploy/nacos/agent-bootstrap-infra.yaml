@@ -9,9 +9,10 @@
 spring:
   servlet:
     multipart:
-      # 与通用附件和写文件工具的 5MB 上限对齐。知识库纯文本仍在业务层卡 2MB。
-      max-file-size: 5MB
-      max-request-size: 5MB
+      # 单文件/单请求上限（知识库与通用附件共用）。知识库正文上限另见 agent-bootstrap.yaml 的
+      # agentscope.knowledge.max-content-bytes（可热更）；这里的值改完需重启。
+      max-file-size: 20MB
+      max-request-size: 20MB
   lifecycle:
     # 停机等待；容器终止宽限不要短于这个时间。
     timeout-per-shutdown-phase: 120s

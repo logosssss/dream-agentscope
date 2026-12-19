@@ -209,6 +209,7 @@ class ArchitectureTest {
                             "com.zhu.docs..",
                             "com.zhu.product.companion..",
                             "com.zhu.product.docs..",
+                            "com.zhu.product.rag..",
                             "com.zhu.access..",
                             "com.zhu.admin..",
                             "com.zhu.bootstrap..");
@@ -223,6 +224,7 @@ class ArchitectureTest {
                     .resideInAnyPackage(
                             "com.zhu.product.companion..",
                             "com.zhu.product.docs..",
+                            "com.zhu.product.rag..",
                             "com.zhu.access..",
                             "com.zhu.admin..",
                             "com.zhu.bootstrap..");
@@ -231,7 +233,8 @@ class ArchitectureTest {
     private static final ArchRule PRODUCTS_MUST_NOT_DEPEND_ON_APP =
             noClasses()
                     .that()
-                    .resideInAnyPackage("com.zhu.product.companion..", "com.zhu.product.docs..")
+                    .resideInAnyPackage(
+                            "com.zhu.product.companion..", "com.zhu.product.docs..", "com.zhu.product.rag..")
                     .should()
                     .dependOnClassesThat()
                     .resideInAnyPackage("com.zhu.access..", "com.zhu.admin..", "com.zhu.bootstrap..");
@@ -256,6 +259,7 @@ class ArchitectureTest {
                         "com.zhu.product.api.ProductModule",
                     "com.zhu.runtime.infrastructure.agent.ProductModuleRegistry",
                         "com.zhu.product.companion.binding.CompanionResidentAgentBinding",
+                        "com.zhu.product.rag.RagProductModule",
                         "com.zhu.state.config.DistributedStoreConfig",
                         "com.zhu.state.config.StateMapperConfig",
                         "com.zhu.vector.api.VectorStore",

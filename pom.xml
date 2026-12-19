@@ -47,6 +47,8 @@
         <protobuf.version>3.25.5</protobuf.version>
         <errorprone.annotations.version>2.38.0</errorprone.annotations.version>
         <httpclient.version>4.5.14</httpclient.version>
+        <!-- 知识库 HTML 抽取正文用。 -->
+        <jsoup.version>1.18.3</jsoup.version>
         <!-- poi-ooxml 依赖 1.25，而 agentscope-core/harness 用 1.27；统一到高版本（API 向后兼容）。 -->
         <commons-compress.version>1.27.1</commons-compress.version>
         <!-- poi 带 2.15，commons-compress 1.27 带 2.16.1；统一到高版本。 -->
@@ -145,6 +147,11 @@
             </dependency>
             <dependency>
                 <groupId>com.zhu</groupId>
+                <artifactId>agent-product-rag</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.zhu</groupId>
                 <artifactId>agent-access</artifactId>
                 <version>${project.version}</version>
             </dependency>
@@ -239,6 +246,11 @@
                 <groupId>org.apache.httpcomponents</groupId>
                 <artifactId>httpclient</artifactId>
                 <version>${httpclient.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.jsoup</groupId>
+                <artifactId>jsoup</artifactId>
+                <version>${jsoup.version}</version>
             </dependency>
             <!-- poi-ooxml（附件读 docx）带 1.25，agentscope 用 1.27，统一到高版本。 -->
             <dependency>

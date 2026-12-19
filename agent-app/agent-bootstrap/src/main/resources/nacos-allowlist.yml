@@ -12,6 +12,8 @@ business:
     - agentscope.runtime.model
     - agentscope.runtime.max-iters
     - agentscope.runtime.max-write-bytes
+    # 知识库正文上限（粘贴文本与抽取后的正文，UTF-8 字节）；原始文件上限在 infra 的 multipart。
+    - agentscope.knowledge.max-content-bytes
     - agentscope.wx.mini.login-page
     - agentscope.wx.mini.env-version
     - agentscope.wx.mini.ticket-ttl-seconds

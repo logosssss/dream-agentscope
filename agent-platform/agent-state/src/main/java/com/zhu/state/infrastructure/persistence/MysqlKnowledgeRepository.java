@@ -116,6 +116,18 @@ public class MysqlKnowledgeRepository implements KnowledgeRepository {
         return items;
     }
 
+    /** 改名只动名称，不碰归属 Agent、文档与向量；别人的行不会命中。 */
+    @Override
+    public int renameBase(String kbId, String tenantId, String userId, String name) {
+        if (blank(kbId) || blank(userId)) {
+            return 0;
+        }
+        if (name == null || name.isBlank() || name.trim().length() > NAME_LIMIT) {
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "knowledge base name is invalid");
+        }
+        return bases.renameOwned(kbId, tenant(tenantId), userId, name.trim());
+    }
+
     @Override
     public List<KnowledgeDocumentItem> listLatestDocuments(String kbId, String tenantId, String userId) {
         if (blank(kbId) || blank(userId) || findBase(kbId, tenantId, userId) == null) {

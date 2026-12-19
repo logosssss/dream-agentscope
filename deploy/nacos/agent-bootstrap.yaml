@@ -48,6 +48,10 @@ agentscope:
   auth:
     # 自助注册进入的租户。必须已登记且 ACTIVE。
     tenant-id: demo
+  knowledge:
+    # 粘贴文本与文件抽取后的正文上限（UTF-8 字节，可写 2MB 或纯字节数）。改了热更即生效。
+    # 原始文件大小上限在 agent-bootstrap-infra.yaml 的 spring.servlet.multipart.*（不热更，重启生效）。
+    max-content-bytes: 2MB
   lifecycle:
     # 删除请求执行器与保留策略清理的总开关。默认关：进程起来不会自己删数据，改成 true 才开始。
     # 第一次打开请保持 dry-run=true，看 executed_note 里的计数，确认后再关 dry-run。

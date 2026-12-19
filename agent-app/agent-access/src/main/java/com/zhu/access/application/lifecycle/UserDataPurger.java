@@ -100,6 +100,10 @@ public class UserDataPurger {
                         "SELECT COUNT(*) FROM chat_message WHERE session_id = ?" + suffix,
                         "DELETE FROM chat_message WHERE session_id = ?" + suffix,
                         args);
+                step("kb_retrieval_trace", deleted, skipped,
+                        "SELECT COUNT(*) FROM kb_retrieval_trace WHERE session_id = ?" + suffix,
+                        "DELETE FROM kb_retrieval_trace WHERE session_id = ?" + suffix,
+                        args);
                 step("agent_run", deleted, skipped,
                         "SELECT COUNT(*) FROM agent_run WHERE session_id = ?" + suffix,
                         "DELETE FROM agent_run WHERE session_id = ?" + suffix,
@@ -150,6 +154,26 @@ public class UserDataPurger {
         }
 
         if (dataType.equals("ALL")) {
+            step("rag_eval_item", deleted, skipped,
+                    tenantWhere("SELECT COUNT(*) FROM rag_eval_item", scoped),
+                    tenantWhere("DELETE FROM rag_eval_item", scoped),
+                    identityArgs(tenant, userId, scoped));
+            step("rag_eval_run", deleted, skipped,
+                    tenantWhere("SELECT COUNT(*) FROM rag_eval_run", scoped),
+                    tenantWhere("DELETE FROM rag_eval_run", scoped),
+                    identityArgs(tenant, userId, scoped));
+            step("rag_eval_case", deleted, skipped,
+                    tenantWhere("SELECT COUNT(*) FROM rag_eval_case", scoped),
+                    tenantWhere("DELETE FROM rag_eval_case", scoped),
+                    identityArgs(tenant, userId, scoped));
+            step("rag_eval_dataset", deleted, skipped,
+                    tenantWhere("SELECT COUNT(*) FROM rag_eval_dataset", scoped),
+                    tenantWhere("DELETE FROM rag_eval_dataset", scoped),
+                    identityArgs(tenant, userId, scoped));
+            step("kb_retrieval_trace", deleted, skipped,
+                    tenantWhere("SELECT COUNT(*) FROM kb_retrieval_trace", scoped),
+                    tenantWhere("DELETE FROM kb_retrieval_trace", scoped),
+                    identityArgs(tenant, userId, scoped));
             for (String agent : knowledgeAgents(tenant, userId, scoped)) {
                 deleteKnowledgeVectors(tenant, userId, agent, dryRun, skipped, deleted);
             }

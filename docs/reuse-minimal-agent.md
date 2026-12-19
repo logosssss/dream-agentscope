@@ -59,7 +59,7 @@
 
 同一条 SSE 流里：`text_block_delta` 是**追加**（片段接前面），`agent_result` 是**结束态全文**（整段替换）。
 把 `agent_result` 当增量追加会让回答末尾重复一整段。示例里的 `SseFrames` 就是这两条的映射，
-详见 [`tutorial/04-sse-stream-lifecycle/index.md`](tutorial/04-sse-stream-lifecycle/index.md)。
+（教程 04 的 SSE 流式一节目前只有本地草稿、不在仓库里；这里的契约来自已提交的 `SseFrames` 与 `docs/sse-lifecycle-落地.md`。）
 
 ## 明确不做
 

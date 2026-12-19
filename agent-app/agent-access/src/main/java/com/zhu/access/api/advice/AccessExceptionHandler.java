@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 /**
  * 接入层把可预期失败收成统一响应。业务失败 HTTP 仍是 200，调用方看 code。
@@ -41,6 +42,16 @@ public class AccessExceptionHandler {
         if (error.errorCode() == ErrorCode.UNAUTHORIZED) {
             return ResponseEntity.status(401).body(body);
         }
+        return ResponseEntity.ok(body);
+    }
+
+    /**
+     * multipart 超过 Spring 配置的单文件/单请求上限（Nacos infra 下发）。
+     * 收成业务错误返回，不让 500 露出。上限数值由前端 /api/kb/limits 取到后提示。
+     */
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ApiResult<Void>> uploadTooLarge(MaxUploadSizeExceededException error) {
+        ApiResult<Void> body = ApiResult.fail(ErrorCode.BAD_REQUEST, "file exceeds upload size limit");
         return ResponseEntity.ok(body);
     }
 

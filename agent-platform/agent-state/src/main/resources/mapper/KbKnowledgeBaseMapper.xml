@@ -37,4 +37,12 @@
           AND tenant_id = #{tenantId}
           AND user_id = #{userId}
     </delete>
+
+    <update id="renameOwned">
+        UPDATE kb_knowledge_base
+        SET name = #{name}
+        WHERE kb_id = #{kbId}
+          AND tenant_id = #{tenantId}
+          AND user_id = #{userId}
+    </update>
 </mapper>

@@ -18,12 +18,12 @@ public class AbsentSessionMetaStore implements SessionMetaStore {
 
     /** 没有表可写，直接跳过。 */
     @Override
-    public void touch(String tenantId, String userId, String sessionId, String channel, String title) {
+    public void touch(String tenantId, String userId, String sessionId, String agentId, String channel, String title) {
     }
 
     /** 没有表可读，返回空列表。 */
     @Override
-    public List<SessionSummary> list(String tenantId, String userId) {
+    public List<SessionSummary> list(String tenantId, String userId, String agentId) {
         return List.of();
     }
 

@@ -6,7 +6,8 @@ import java.util.List;
 /**
  * 聊天接口的入参。和运行层的 AgentRequest 分开，接入层可以改字段而不带动执行内核。
  *
- * @param agentId        可选，仅 API 通道生效；WEB 通道恒走 main Agent，这个字段被忽略
+ * @param agentId        可选，空则走 main Agent；WEB 与 API 通道都认显式标识，须是已注册产品（或 echo-v1），
+ *                       只走专有入口的产品（如 docs-v1）会被拒绝
  * @param tenantId       已忽略。身份只来自登录会话
  * @param userId         已忽略。身份只来自登录会话
  * @param sessionId      会话

@@ -34,7 +34,7 @@ class KnowledgeTextFileReaderTest {
                         "a.pdf",
                         "application/pdf",
                         "x".getBytes(StandardCharsets.UTF_8),
-                        KnowledgeAppService.MAX_CONTENT_BYTES))
+                2 * 1024 * 1024))
                 .isInstanceOf(BusinessException.class)
                 .extracting(ex -> ((BusinessException) ex).errorCode())
                 .isEqualTo(ErrorCode.BAD_REQUEST);

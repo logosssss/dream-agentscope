@@ -47,6 +47,14 @@ const router = createRouter({
           },
         },
         {
+          path: 'eval',
+          name: 'eval',
+          component: () => import('@/platform/eval/EvalView.vue'),
+          meta: {
+            themeColor: '#7c3aed',
+          },
+        },
+        {
           path: 'todos',
           name: 'todos',
           component: () => import('@/platform/todos/TodosView.vue'),

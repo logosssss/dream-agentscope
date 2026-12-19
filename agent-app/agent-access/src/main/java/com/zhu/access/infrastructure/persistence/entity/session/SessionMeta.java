@@ -18,6 +18,9 @@ public class SessionMeta {
     /** 用户。和请求里的用户标识一致。 */
     private String userId;
 
+    /** 会话所属 Agent。同一用户在不同 Agent 下的会话列表互不混入。 */
+    private String agentId;
+
     /** 会话。同一租户下和用户一起唯一。 */
     private String sessionId;
 
@@ -60,6 +63,16 @@ public class SessionMeta {
     /** 写入用户。 */
     public void setUserId(String userId) {
         this.userId = userId;
+    }
+
+    /** 会话所属 Agent。 */
+    public String getAgentId() {
+        return agentId;
+    }
+
+    /** 写入会话所属 Agent。 */
+    public void setAgentId(String agentId) {
+        this.agentId = agentId;
     }
 
     /** 会话。 */

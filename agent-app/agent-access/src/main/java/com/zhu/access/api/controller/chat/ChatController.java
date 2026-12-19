@@ -2,6 +2,9 @@ package com.zhu.access.api.controller.chat;
 
 import com.zhu.access.api.dto.chat.ChatRequest;
 import com.zhu.access.application.chat.ChatAppService;
+import com.zhu.access.application.knowledge.RetrievalTraceRecorder;
+import com.zhu.common.context.TenantContext;
+import com.zhu.common.context.UserContext;
 import com.zhu.common.dto.ApiResult;
 import com.zhu.runtime.api.agent.AgentResponse;
 import com.zhu.runtime.api.agent.AgentStreamEvent;
@@ -21,8 +24,11 @@ public class ChatController {
 
     private final ChatAppService chats;
 
-    public ChatController(ChatAppService chats) {
+    private final RetrievalTraceRecorder retrievalTraces;
+
+    public ChatController(ChatAppService chats, RetrievalTraceRecorder retrievalTraces) {
         this.chats = chats;
+        this.retrievalTraces = retrievalTraces;
     }
 
     /**
@@ -39,6 +45,9 @@ public class ChatController {
      */
     @PostMapping(value = "/api/chat/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public Flux<ServerSentEvent<AgentStreamEvent>> stream(@RequestBody ChatRequest request) {
-        return ChatSse.of(chats.stream(request));
+        // 身份在请求线程抄走；落库只对 knowledge_retrieval 事件生效，其它事件原样透传。
+        String tenantId = TenantContext.get();
+        String userId = UserContext.get();
+        return ChatSse.of(retrievalTraces.capture(chats.stream(request), tenantId, userId));
     }
 }

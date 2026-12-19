@@ -13,7 +13,10 @@ import com.zhu.access.domain.channel.AccessChannel;
 import com.zhu.common.context.RequestIdContext;
 import com.zhu.common.context.TenantContext;
 import com.zhu.common.context.UserContext;
+import com.zhu.common.exception.BusinessException;
+import com.zhu.common.exception.ErrorCode;
 import com.zhu.runtime.api.agent.AgentExecutor;
+import com.zhu.runtime.api.agent.AgentRequest;
 import com.zhu.runtime.api.agent.AgentResponse;
 import com.zhu.runtime.api.agent.AgentStreamEvent;
 import java.time.Clock;
@@ -21,12 +24,15 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import reactor.core.publisher.Flux;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
@@ -114,7 +120,7 @@ class ChatRunTest {
         RunLog runs = (tenant, user, session, trigger, status, runId, requestId, clientIp, input, output, error, steps, started) -> {
             throw new IllegalStateException("db down");
         };
-        ChatAppService chats = service(executor, runs, (tenant, user, session, channel, text) -> {
+        ChatAppService chats = service(executor, runs, (tenant, user, session, agent, channel, text) -> {
         });
 
         assertThat(chats.chat(request("hi", null)).text()).isEqualTo("ok");
@@ -166,12 +172,89 @@ class ChatRunTest {
         assertThat(captured.steps).containsExactly(new RunStep(RunStep.REASONING, null, RunLog.FAILED));
     }
 
+    /**
+     * WEB 显式给已注册的非 main 标识时，原样写进 AgentRequest 交给 Gateway 路由。
+     */
+    @Test
+    void webExplicitRegisteredAgentReachesGateway() {
+        Captured captured = new Captured();
+        AgentExecutor executor = mock(AgentExecutor.class);
+        when(executor.supportsChatAgent("rag-v1")).thenReturn(true);
+        when(executor.execute(any())).thenReturn(new AgentResponse("run-1", "ok"));
+        ChatAppService chats = chats(executor, captured, new AtomicReference<>());
+        TenantContext.set("t");
+        UserContext.set("u");
+
+        chats.chat(new ChatRequest("rag-v1", "t", "u", "s", null, "hi", AccessChannel.WEB));
+
+        ArgumentCaptor<AgentRequest> captor = ArgumentCaptor.forClass(AgentRequest.class);
+        verify(executor).execute(captor.capture());
+        assertThat(captor.getValue().agentId()).isEqualTo("rag-v1");
+    }
+
+    /**
+     * WEB 不给标识时仍走 main（AgentRequest.agentId 留空），会话归属记到主产品。
+     */
+    @Test
+    void webBlankAgentStaysMainButSessionGoesToMain() {
+        Captured captured = new Captured();
+        AgentExecutor executor = mock(AgentExecutor.class);
+        when(executor.execute(any())).thenReturn(new AgentResponse("run-1", "ok"));
+        AtomicReference<String> sessionAgent = new AtomicReference<>();
+        SessionIndex sessions = (tenant, user, session, agentId, channel, text) -> sessionAgent.set(agentId);
+        ChatAppService chats = service(executor, captured, sessions);
+
+        chats.chat(request("hi", AccessChannel.WEB));
+
+        ArgumentCaptor<AgentRequest> captor = ArgumentCaptor.forClass(AgentRequest.class);
+        verify(executor).execute(captor.capture());
+        assertThat(captor.getValue().agentId()).isNull();
+        assertThat(sessionAgent.get()).isEqualTo("product-agent");
+    }
+
+    /**
+     * 显式给未注册标识：拒绝，不调执行器。
+     */
+    @Test
+    void webUnknownAgentIsRejected() {
+        AgentExecutor executor = mock(AgentExecutor.class);
+        ChatAppService chats = chats(executor, new Captured(), new AtomicReference<>());
+        TenantContext.set("t");
+        UserContext.set("u");
+
+        assertThatThrownBy(() -> chats.chat(
+                        new ChatRequest("ghost-v1", "t", "u", "s", null, "hi", AccessChannel.WEB)))
+                .isInstanceOf(BusinessException.class)
+                .extracting(error -> ((BusinessException) error).errorCode())
+                .isEqualTo(ErrorCode.BAD_REQUEST);
+        verify(executor, never()).execute(any());
+    }
+
+    /**
+     * 只走专有入口的 docs-v1 仍被拒绝，不能从 WEB 通用对话进入。
+     */
+    @Test
+    void webDocsAgentIsStillRejected() {
+        AgentExecutor executor = mock(AgentExecutor.class);
+        ChatAppService chats = chats(executor, new Captured(), new AtomicReference<>());
+        TenantContext.set("t");
+        UserContext.set("u");
+
+        assertThatThrownBy(() -> chats.chat(
+                        new ChatRequest("docs-v1", "t", "u", "s", null, "hi", AccessChannel.WEB)))
+                .isInstanceOf(BusinessException.class)
+                .extracting(error -> ((BusinessException) error).errorCode())
+                .isEqualTo(ErrorCode.NOT_FOUND);
+        verify(executor, never()).execute(any());
+    }
+
     /** 拼一个不查库的对话服务。额度不限制。 */
     private static ChatAppService chats(AgentExecutor executor, Captured captured, AtomicReference<String> attached) {
         SessionIndex sessions = new SessionIndex() {
             /** 会话列表不在这次测试里。 */
             @Override
-            public void record(String tenantId, String userId, String sessionId, String channel, String text) {
+            public void record(
+                    String tenantId, String userId, String sessionId, String agentId, String channel, String text) {
             }
 
             /** 只记住运行标识。 */

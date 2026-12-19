@@ -84,6 +84,11 @@
             <artifactId>poi-ooxml</artifactId>
             <version>5.2.5</version>
         </dependency>
+        <!-- 知识库 HTML 文档抽正文。 -->
+        <dependency>
+            <groupId>org.jsoup</groupId>
+            <artifactId>jsoup</artifactId>
+        </dependency>
         <!-- 闸门顺序等纯单元测试；不 mock Redis，替身用 lambda。 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

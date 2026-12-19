@@ -6,9 +6,9 @@
     <!-- 已有标题保留。轮数在库里加一，避免并发下读出来再写回去。 -->
     <insert id="touch">
         INSERT INTO agent_session_meta
-            (user_id, session_id, tenant_id, title, channel, status, last_active_at, message_count)
+            (user_id, agent_id, session_id, tenant_id, title, channel, status, last_active_at, message_count)
         VALUES
-            (#{userId}, #{sessionId}, #{tenantId}, #{title}, #{channel}, 'ACTIVE', #{lastActiveAt}, 1)
+            (#{userId}, #{agentId}, #{sessionId}, #{tenantId}, #{title}, #{channel}, 'ACTIVE', #{lastActiveAt}, 1)
         ON DUPLICATE KEY UPDATE
             channel = VALUES(channel),
             last_active_at = VALUES(last_active_at),
@@ -21,6 +21,7 @@
         FROM agent_session_meta
         WHERE tenant_id = #{tenantId}
           AND user_id = #{userId}
+          AND agent_id = #{agentId}
           AND status = 'ACTIVE'
         ORDER BY last_active_at DESC
         LIMIT 50

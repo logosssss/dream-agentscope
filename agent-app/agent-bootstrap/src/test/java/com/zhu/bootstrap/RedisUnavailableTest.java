@@ -55,7 +55,7 @@ class RedisUnavailableTest {
                 new TestSemanticProvider(),
                 new QuotaGuard(cache, limits, Clock.systemUTC()),
                 new ConcurrentRunGuard(cache, 120),
-                (tenant, user, session, channel, text) -> {
+                (tenant, user, session, agent, channel, text) -> {
                 },
                 (tenant, user, session, trigger, status, runId, requestId, clientIp, input, output, error, steps, started) -> {
                 },

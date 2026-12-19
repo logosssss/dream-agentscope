@@ -153,7 +153,9 @@ public class ApiChatAppService {
      * 额度通过后记会话。通道固定 API，标题用请求正文。
      */
     private void remember(ChatRequest request, AgentRequest agentRequest) {
-        SessionTurn.remember(sessions, agentRequest, AccessChannel.API.name(), request.text());
+        String agentId = agentRequest.agentId();
+        String sessionAgentId = agentId == null || agentId.isBlank() ? semantics.agentId() : agentId;
+        SessionTurn.remember(sessions, agentRequest, sessionAgentId, AccessChannel.API.name(), request.text());
     }
 
     /**

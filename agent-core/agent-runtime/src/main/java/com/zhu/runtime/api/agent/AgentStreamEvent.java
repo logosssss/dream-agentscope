@@ -31,4 +31,10 @@ public record AgentStreamEvent(String type, String text) {
 
     /** 框架给了没翻译过的事件名。只保留类型，不猜语义。 */
     public static final String UNKNOWN = "unknown";
+
+    /**
+     * 一次知识检索的详情：text 是 JSON（查询词、是否降级、耗时、命中列表与向量/rerank 分数）。
+     * 由 knowledge_search 发出，随本轮 SSE 实时推给 /rag，也供评测采集；其它 Agent 不展示。
+     */
+    public static final String KNOWLEDGE_RETRIEVAL = "knowledge_retrieval";
 }

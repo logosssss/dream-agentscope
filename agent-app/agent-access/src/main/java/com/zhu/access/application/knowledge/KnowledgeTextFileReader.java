@@ -34,6 +34,17 @@ public final class KnowledgeTextFileReader {
         if (bytes.length > maxBytes) {
             throw new BusinessException(ErrorCode.BAD_REQUEST, "content exceeds 2MB");
         }
+        return decodeUtf8(fileName, contentType, bytes);
+    }
+
+    /**
+     * 校验类型与文本编码后解码为 UTF-8，不做大小限制。
+     * 知识库多格式抽取走这里，由调用方按 Nacos 配置的正文上限统一检查。
+     */
+    public static String decodeUtf8(String fileName, String contentType, byte[] bytes) {
+        if (bytes == null || bytes.length == 0) {
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "file is empty");
+        }
         if (!isAllowedText(fileName, contentType)) {
             throw new BusinessException(ErrorCode.BAD_REQUEST, "only plain text files are accepted");
         }

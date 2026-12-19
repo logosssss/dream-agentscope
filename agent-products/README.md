@@ -15,8 +15,10 @@
 当前子模块：
 
 - `agent-product-companion` — 搭子（`persona` / `semantic` / `tool` / `binding`）
+- `agent-product-docs` — 文档站单篇问答（`docs-v1`，非 main，无工具）
+- `agent-product-rag` — 知识库问答（`rag-v1`，非 main，只挂 `knowledge_search`；见 [`docs/rag-agent-落地.md`](../docs/rag-agent-落地.md)）
 
-后续新产品模块沿用同一分包与依赖方向；**本轮不做第二产品**。
+新产品模块沿用同一分包与依赖方向；是否做 main 由 `mainAgent()` 决定，但全集恰好一个 main。
 
 ## 边界（ArchUnit，见 `ArchitectureTest`）
 

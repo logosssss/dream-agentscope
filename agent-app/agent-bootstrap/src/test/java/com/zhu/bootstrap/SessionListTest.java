@@ -29,30 +29,37 @@ class SessionListTest {
         store.rows.add(new SessionSummary("s", "你好", "WEB", "2026-10-31T01:02:03"));
         SessionListService sessions = new SessionListService(store, cache, new AbsentChatMessageStore());
 
-        assertThat(sessions.list("t", "u")).containsExactly(store.rows.get(0));
-        assertThat(sessions.list("t", "u")).containsExactly(store.rows.get(0));
+        assertThat(sessions.list("t", "u", "companion-v1")).containsExactly(store.rows.get(0));
+        assertThat(sessions.list("t", "u", "companion-v1")).containsExactly(store.rows.get(0));
         assertThat(store.lists).isEqualTo(1);
 
-        sessions.record("t", "u", "s", "WEB", "下一句\n还在");
+        sessions.record("t", "u", "s", "rag-v1", "WEB", "下一句\n还在");
         assertThat(store.touches).isEqualTo(1);
+        assertThat(store.lastAgentId).isEqualTo("rag-v1");
         assertThat(store.lastTitle).isEqualTo("下一句 还在");
-        sessions.list("t", "u");
+        // 记的是 rag-v1 的会话：只删 rag-v1 的列表缓存，搭子的缓存不受影响。
+        sessions.list("t", "u", "companion-v1");
+        assertThat(store.lists).isEqualTo(1);
+        sessions.list("t", "u", "rag-v1");
         assertThat(store.lists).isEqualTo(2);
     }
 
-    /** 事先写入的缓存按租户和用户分开。冒号不能留在键里。 */
+    /** 事先写入的缓存按租户、用户和 Agent 分开。冒号不能留在键里；空 Agent 归到搭子。 */
     @Test
-    void cacheKeyIncludesTenant() {
+    void cacheKeyIncludesTenantAndAgent() {
         FakeCacheFacade cache = new FakeCacheFacade();
         cache.kv().put(
-                "session-list:a_b:u",
+                "session-list:a_b:u:companion-v1",
                 "[{\"sessionId\":\"cached\",\"title\":\"c\",\"channel\":\"WEB\",\"lastActiveAt\":\"\"}]",
                 Duration.ofMinutes(5));
         CountingStore store = new CountingStore();
         SessionListService sessions = new SessionListService(store, cache, new AbsentChatMessageStore());
 
-        assertThat(sessions.list("a:b", "u")).extracting(SessionSummary::sessionId).containsExactly("cached");
+        assertThat(sessions.list("a:b", "u", null)).extracting(SessionSummary::sessionId).containsExactly("cached");
         assertThat(store.lists).isZero();
+        assertThat(sessions.list("a:b", "u", "rag-v1")).isEqualTo(List.of());
+        assertThat(store.lists).isEqualTo(1);
+        assertThat(store.lastAgentId).isEqualTo("rag-v1");
     }
 
     /** Redis 不可用时仍然返回库里的列表，并且记会话不会失败。 */
@@ -62,8 +69,8 @@ class SessionListTest {
         store.rows.add(new SessionSummary("s", "hi", "API", "2026-10-31T00:00:00"));
         SessionListService sessions = new SessionListService(store, new ThrowingCacheFacade(), new AbsentChatMessageStore());
 
-        assertThat(sessions.list("t", "u")).containsExactly(store.rows.get(0));
-        sessions.record("t", "u", "s", "API", "x".repeat(50));
+        assertThat(sessions.list("t", "u", "companion-v1")).containsExactly(store.rows.get(0));
+        sessions.record("t", "u", "s", "companion-v1", "API", "x".repeat(50));
         assertThat(store.lastTitle).hasSize(40);
         assertThat(store.touches).isEqualTo(1);
     }
@@ -92,8 +99,8 @@ class SessionListTest {
     void blankIdentityIsSkipped() {
         CountingStore store = new CountingStore();
         SessionListService sessions = new SessionListService(store, new FakeCacheFacade(), new AbsentChatMessageStore());
-        sessions.record("t", " ", "s", "WEB", "hi");
-        sessions.record("t", "u", "", "WEB", "hi");
+        sessions.record("t", " ", "s", "companion-v1", "WEB", "hi");
+        sessions.record("t", "u", "", "companion-v1", "WEB", "hi");
         assertThat(store.touches).isZero();
     }
 
@@ -110,19 +117,24 @@ class SessionListTest {
 
         private String lastTitle;
 
+        private String lastAgentId;
+
         private SessionDetail detail;
 
         /** 记下标题，供断言截断和换行。 */
         @Override
-        public void touch(String tenantId, String userId, String sessionId, String channel, String title) {
+        public void touch(
+                String tenantId, String userId, String sessionId, String agentId, String channel, String title) {
             touches++;
             lastTitle = title;
+            lastAgentId = agentId;
         }
 
         /** 返回预先放好的行。 */
         @Override
-        public List<SessionSummary> list(String tenantId, String userId) {
+        public List<SessionSummary> list(String tenantId, String userId, String agentId) {
             lists++;
+            lastAgentId = agentId;
             return List.copyOf(rows);
         }
 

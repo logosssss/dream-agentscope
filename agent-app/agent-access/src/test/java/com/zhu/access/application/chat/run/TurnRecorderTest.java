@@ -156,7 +156,8 @@ class TurnRecorderTest {
         private String runId;
 
         @Override
-        public void record(String tenantId, String userId, String sessionId, String channel, String text) {
+        public void record(
+                String tenantId, String userId, String sessionId, String agentId, String channel, String text) {
         }
 
         @Override

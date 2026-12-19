@@ -16,6 +16,7 @@ import com.zhu.access.infrastructure.security.ClientIp;
 import com.zhu.common.context.UserContext;
 import com.zhu.common.exception.BusinessException;
 import com.zhu.common.exception.ErrorCode;
+import com.zhu.docs.api.DocsAgent;
 import com.zhu.semantic.api.prompt.PromptService;
 import com.zhu.semantic.contract.product.ProductSemanticProvider;
 import com.zhu.runtime.api.agent.AgentExecutor;
@@ -149,6 +150,7 @@ public class ChatAppService {
         SessionTurn.remember(
                 sessions,
                 prepared.agentRequest(),
+                prepared.agentId(),
                 request.channelOrDefault().name(),
                 prepared.displayText());
     }
@@ -219,14 +221,25 @@ public class ChatAppService {
 
     /**
      * 通道只在接入层归一化，不传给运行层。
-     * WEB 通道恒为 main：请求里的 agentId 不写进 AgentRequest，避免页面靠一个字段切产品。
-     * 附件仍按调用方给的 agentId 校验，非搭子标识不能带附件。
+     * agentId 为空时仍走 main（AgentRequest 里保持 null）；显式非空时必须是已注册产品（或 echo-v1），
+     * 只走专有入口的产品（docs-v1）继续拒绝。附件仍按调用方给的 agentId 校验，非搭子标识不能带附件。
      * 校验通过后补默认句，并把本轮图片装进 AgentRequest。
      */
     private PreparedTurn prepare(ChatRequest request) {
         request.channelOrDefault();
         String tenantId = AccessCaller.tenantId();
         String userId = UserContext.get();
+        String requestedAgent = request.agentId() == null ? null : request.agentId().trim();
+        if (requestedAgent != null && requestedAgent.isEmpty()) {
+            requestedAgent = null;
+        }
+        if (requestedAgent != null) {
+            DocsAgent.rejectPublicChat(requestedAgent);
+            if (!executor.supportsChatAgent(requestedAgent)) {
+                throw new BusinessException(ErrorCode.BAD_REQUEST, "unknown agent: " + requestedAgent);
+            }
+        }
+        String sessionAgentId = requestedAgent == null ? semantics.agentId() : requestedAgent;
         ChatAttachmentSupport.Resolved resolved =
                 attachments.resolve(request.agentId(), userId, request.attachmentIdsOrEmpty());
         String displayText = ChatAttachmentSupport.resolveUserText(request.text(), !resolved.isEmpty());
@@ -234,20 +247,21 @@ public class ChatAppService {
             throw new BusinessException(ErrorCode.BAD_REQUEST, "userId, sessionId and userText are required");
         }
         AgentRequest agentRequest = new AgentRequest(
-                null,
+                requestedAgent,
                 tenantId,
                 userId,
                 request.sessionId(),
                 AccessCaller.systemPrompt(prompts, semantics),
                 displayText,
                 resolved.images());
-        return new PreparedTurn(agentRequest, resolved.attachmentIds(), displayText);
+        return new PreparedTurn(agentRequest, resolved.attachmentIds(), displayText, sessionAgentId);
     }
 
     /**
-     * 本轮解析结果：进 Gateway 的请求、待挂 MESSAGE 的附件 id、落库用正文。
+     * 本轮解析结果：进 Gateway 的请求、待挂 MESSAGE 的附件 id、落库用正文、会话归属 Agent。
      */
-    private record PreparedTurn(AgentRequest agentRequest, List<String> attachmentIds, String displayText) {
+    private record PreparedTurn(
+            AgentRequest agentRequest, List<String> attachmentIds, String displayText, String agentId) {
         private PreparedTurn {
             attachmentIds = attachmentIds == null ? List.of() : List.copyOf(attachmentIds);
             displayText = displayText == null ? "" : displayText;

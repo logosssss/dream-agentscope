@@ -1,7 +1,9 @@
 package com.zhu.access.application.knowledge;
 
 import com.zhu.access.api.dto.knowledge.KnowledgeBaseDetail;
+import com.zhu.access.api.dto.knowledge.KnowledgeDocumentContent;
 import com.zhu.access.api.dto.knowledge.KnowledgeDocumentDetail;
+import com.zhu.access.config.KnowledgeProperties;
 import com.zhu.ops.attachment.AttachmentCatalog;
 import com.zhu.common.exception.BusinessException;
 import com.zhu.common.exception.ErrorCode;
@@ -26,15 +28,16 @@ import org.springframework.stereotype.Service;
 /**
  * 知识库接入用例。只落库并异步触发索引，不在请求线程里嵌入。
  * 删除时先清向量和对象，再删 MySQL，避免孤儿正文仍可被检索回表。
- * 文件上传：正文进 kb_document；原始字节进对象存储；附件表记实现对应的 storage_type。
+ * 文件上传：多格式抽取正文进 kb_document（上限来自 Nacos agentscope.knowledge.max-content-bytes）；
+ * 原始字节进对象存储；附件表记实现对应的 storage_type。
  */
 @Service
 public class KnowledgeAppService {
 
     private static final Logger log = Logger.getLogger(KnowledgeAppService.class.getName());
 
-    /** 正文 UTF-8 字节上限。在 DTO 入口拒绝。 */
-    public static final int MAX_CONTENT_BYTES = 2 * 1024 * 1024;
+    /** 配置缺席时的兜底正文上限（与 KnowledgeProperties 默认值一致）。 */
+    private static final long FALLBACK_MAX_CONTENT_BYTES = 2L * 1024 * 1024;
 
     /** 文档标识列宽。超长按请求错误，避免截断后对上另一篇。 */
     private static final int DOC_ID_LIMIT = 64;
@@ -61,6 +64,8 @@ public class KnowledgeAppService {
     /** 删向量时与索引/检索同一集合，跟 agentscope.milvus.collection 对齐。 */
     private final String knowledgeCollection;
 
+    private final KnowledgeProperties knowledgeProperties;
+
     public KnowledgeAppService(
             ObjectProvider<KnowledgeRepository> repositories,
             KnowledgeIndexLauncher indexer,
@@ -68,7 +73,8 @@ public class KnowledgeAppService {
             ObjectStore objects,
             ObjectProvider<AttachmentCatalog> attachments,
             @Value("${agentscope.runtime.agent-id:companion-v1}") String defaultAgentId,
-            @Value("${agentscope.milvus.collection:knowledge}") String knowledgeCollection) {
+            @Value("${agentscope.milvus.collection:knowledge}") String knowledgeCollection,
+            KnowledgeProperties knowledgeProperties) {
         this.repositories = repositories;
         this.indexer = indexer;
         this.vectors = vectors;
@@ -76,6 +82,7 @@ public class KnowledgeAppService {
         this.attachments = attachments;
         this.defaultAgentId = defaultAgentId == null || defaultAgentId.isBlank() ? "companion-v1" : defaultAgentId;
         this.knowledgeCollection = MilvusCollections.resolveKnowledge(knowledgeCollection);
+        this.knowledgeProperties = knowledgeProperties;
     }
 
     /** 显式建库。 */
@@ -91,6 +98,29 @@ public class KnowledgeAppService {
         KnowledgeRepository repo = requireRepo();
         requireUser(userId);
         return repo.listBases(tenantId, userId);
+    }
+
+    /**
+     * 给本人的知识库改名。名称规则同建库：非空且 trim 后不超过 128 字。
+     * 不动归属 Agent、文档与向量；找不到或不是本人按找不到。
+     */
+    public KnowledgeBaseItem renameBase(String tenantId, String userId, String kbId, String name) {
+        KnowledgeRepository repo = requireRepo();
+        requireUser(userId);
+        if (blank(kbId) || kbId.length() > KB_ID_LIMIT) {
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "knowledge base is invalid");
+        }
+        if (name == null || name.isBlank() || name.trim().length() > 128) {
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "knowledge base name is invalid");
+        }
+        if (repo.renameBase(kbId, tenantId, userId, name.trim()) < 1) {
+            throw new BusinessException(ErrorCode.NOT_FOUND, "knowledge base not found");
+        }
+        KnowledgeBaseItem updated = repo.findBase(kbId, tenantId, userId);
+        if (updated == null) {
+            throw new BusinessException(ErrorCode.NOT_FOUND, "knowledge base not found");
+        }
+        return updated;
     }
 
     /**
@@ -166,7 +196,8 @@ public class KnowledgeAppService {
     }
 
     /**
-     * 纯文本文件进知识库：解成正文后走 upload，再尽量登记附件并挂 DOCUMENT 引用。
+     * 文件进知识库：按格式抽取正文（PDF/DOCX/XLSX/PPTX/HTML/纯文本）后走 upload，
+     * 再尽量登记附件并挂 DOCUMENT 引用。抽取失败或超上限直接拒绝，不落库、不存原件。
      * 附件目录不可用或登记失败不回滚已落库的文档。
      *
      * @param fileName    原始文件名，可空
@@ -182,7 +213,7 @@ public class KnowledgeAppService {
             String fileName,
             String contentType,
             byte[] bytes) {
-        String content = KnowledgeTextFileReader.readUtf8(fileName, contentType, bytes, MAX_CONTENT_BYTES);
+        String content = KnowledgeDocumentExtractor.extract(fileName, contentType, bytes, maxContentBytes());
         String resolvedTitle = KnowledgeTextFileReader.defaultTitle(title, fileName);
         KnowledgeDocumentItem saved = upload(tenantId, userId, kbId, docId, resolvedTitle, content);
         registerFileAttachment(tenantId, userId, fileName, contentType, bytes, saved);
@@ -224,6 +255,39 @@ public class KnowledgeAppService {
                 latest.title(),
                 latest.status(),
                 latest.errorMsg(),
+                created,
+                updated);
+    }
+
+    /**
+     * 本人某一文档最新一版的正文与元数据（查看 / 编辑弹窗用）。
+     * 别人或没有按找不到；只读当前最新版，不返回历史版本。
+     */
+    public KnowledgeDocumentContent documentContent(String tenantId, String userId, String docId) {
+        KnowledgeRepository repo = requireRepo();
+        requireUser(userId);
+        if (blank(docId) || docId.length() > DOC_ID_LIMIT) {
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "document is invalid");
+        }
+        KnowledgeDocumentVersion latest = repo.findLatestDocument(docId, tenantId, userId);
+        if (latest == null) {
+            throw new BusinessException(ErrorCode.NOT_FOUND, "document not found");
+        }
+        KnowledgeDocumentItem item = repo.findDocument(docId, latest.version(), tenantId, userId);
+        if (item == null) {
+            throw new BusinessException(ErrorCode.NOT_FOUND, "document not found");
+        }
+        String created = latest.createdAt() == null ? "" : TIME.format(latest.createdAt());
+        String updated = latest.updatedAt() == null ? "" : TIME.format(latest.updatedAt());
+        return new KnowledgeDocumentContent(
+                item.docId(),
+                item.version(),
+                item.kbId(),
+                item.agentId(),
+                item.title(),
+                item.status(),
+                item.errorMsg(),
+                item.content(),
                 created,
                 updated);
     }
@@ -413,12 +477,20 @@ public class KnowledgeAppService {
         return repo;
     }
 
-    private static void rejectTooLarge(String content) {
+    /** 当前生效的正文上限（UTF-8 字节）。每次读配置 Bean，Nacos 热更后立即生效。 */
+    private long maxContentBytes() {
+        long limit = knowledgeProperties == null ? -1 : knowledgeProperties.maxContentBytes();
+        return limit > 0 ? limit : FALLBACK_MAX_CONTENT_BYTES;
+    }
+
+    private void rejectTooLarge(String content) {
         if (content == null) {
             return;
         }
-        if (content.getBytes(StandardCharsets.UTF_8).length > MAX_CONTENT_BYTES) {
-            throw new BusinessException(ErrorCode.BAD_REQUEST, "content exceeds 2MB");
+        long limit = maxContentBytes();
+        if (content.getBytes(StandardCharsets.UTF_8).length > limit) {
+            throw new BusinessException(
+                    ErrorCode.BAD_REQUEST, "content exceeds " + KnowledgeDocumentExtractor.formatLimit(limit));
         }
     }
 

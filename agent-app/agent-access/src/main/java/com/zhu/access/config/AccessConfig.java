@@ -11,7 +11,8 @@ import org.springframework.context.annotation.Configuration;
 @EnableConfigurationProperties({
         AccessLimitProperties.class,
         ClientAuthProperties.class,
-        WxMiniProperties.class
+        WxMiniProperties.class,
+        KnowledgeProperties.class
 })
 public class AccessConfig {
 }

@@ -22,4 +22,11 @@ public interface KbKnowledgeBaseMapper extends BaseMapper<KbKnowledgeBase> {
     /** 删本人某一库定义行。 */
     int deleteOwned(
             @Param("kbId") String kbId, @Param("tenantId") String tenantId, @Param("userId") String userId);
+
+    /** 改本人某一库的名称。 */
+    int renameOwned(
+            @Param("kbId") String kbId,
+            @Param("tenantId") String tenantId,
+            @Param("userId") String userId,
+            @Param("name") String name);
 }

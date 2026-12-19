@@ -7,6 +7,8 @@ export const echoAgent: AgentRegistration = {
   id: 'echo-v1',
   slug: 'echo',
   name: '路由探测',
+  description: '路由探测 · 仅测试',
+  lab: true,
   icon: 'Radar',
   themeColor: '#64748b',
   component: () => import('./views/EchoView.vue'),

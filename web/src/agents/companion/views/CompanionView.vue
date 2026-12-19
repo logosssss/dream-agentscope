@@ -107,7 +107,7 @@ const busy = computed(() => {
 async function refreshSessions() {
   loadingSessions.value = true
   try {
-    sessionRows.value = await listSessions()
+    sessionRows.value = await listSessions(AGENT_ID)
     syncSessionDetail()
   } catch (e) {
     const message = e instanceof Error ? e.message : '会话列表加载失败'
@@ -412,7 +412,7 @@ async function loadSessionDetail(id: string) {
     if (e instanceof ApiBusinessError && e.code === 'NOT_FOUND') {
       clearSessionDetail()
       try {
-        sessionRows.value = await listSessions()
+    sessionRows.value = await listSessions(AGENT_ID)
       } catch (listError) {
         const listMessage = listError instanceof Error ? listError.message : '会话列表加载失败'
         sessionDetailError.value = listMessage

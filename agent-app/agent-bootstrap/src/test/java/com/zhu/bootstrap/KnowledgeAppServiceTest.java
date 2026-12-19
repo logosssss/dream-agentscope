@@ -9,6 +9,8 @@ import com.zhu.common.exception.ErrorCode;
 import com.zhu.objectstore.api.ObjectStore;
 import com.zhu.access.api.dto.knowledge.KnowledgeBaseDetail;
 import com.zhu.access.api.dto.knowledge.KnowledgeDocumentDetail;
+import com.zhu.access.config.KnowledgeProperties;
+import org.springframework.util.unit.DataSize;
 import com.zhu.state.api.knowledge.KnowledgeBaseItem;
 import com.zhu.state.api.knowledge.KnowledgeBaseOwned;
 import com.zhu.state.api.knowledge.KnowledgeDocumentItem;
@@ -19,11 +21,13 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.ObjectProvider;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -33,6 +37,7 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
@@ -44,7 +49,7 @@ class KnowledgeAppServiceTest {
     void rejectsOversizedContent() {
         KnowledgeAppService service =
                 service(mock(KnowledgeRepository.class), mock(VectorStore.class), mock(ObjectStore.class), null);
-        String huge = "汉".repeat(KnowledgeAppService.MAX_CONTENT_BYTES);
+        String huge = "汉".repeat(1024 * 1024);
         assertThatThrownBy(() -> service.upload("t", "u", "kb", null, "t", huge))
                 .isInstanceOf(BusinessException.class)
                 .extracting(ex -> ((BusinessException) ex).errorCode())
@@ -99,6 +104,77 @@ class KnowledgeAppServiceTest {
         assertThat(saved.docId()).isEqualTo("doc-9");
         verify(objects).put(eq(objectKey), any());
         verify(catalog).link("u", "att-1", "DOCUMENT", "doc-9");
+    }
+
+    /** HTML 文件先抽取成正文再落库：标记不被写入，脚本样式不落库。 */
+    @Test
+    void uploadFileExtractsHtmlBeforeSaving() {
+        KnowledgeRepository repo = mock(KnowledgeRepository.class);
+        ObjectStore objects = mock(ObjectStore.class);
+        when(repo.findBase("kb1", "t", "u"))
+                .thenReturn(new KnowledgeBaseItem("kb1", "t", "u", "agent-a", "n", null));
+        when(repo.insertDocumentVersion(
+                        anyString(),
+                        anyInt(),
+                        anyString(),
+                        anyString(),
+                        anyString(),
+                        anyString(),
+                        anyString(),
+                        anyString(),
+                        anyBoolean()))
+                .thenReturn(new KnowledgeDocumentItem(
+                        "doc-h", 1, "kb1", "t", "u", "agent-a", "page", null, "PENDING", null));
+        KnowledgeAppService service = service(repo, mock(VectorStore.class), objects, null);
+        String html = "<html><body><script>var x=1;</script><h1>标题</h1><p>正文</p></body></html>";
+
+        service.uploadFile(
+                "t", "u", "kb1", null, null, "page.html", "text/html",
+                html.getBytes(StandardCharsets.UTF_8));
+
+        ArgumentCaptor<String> content = ArgumentCaptor.forClass(String.class);
+        verify(repo).insertDocumentVersion(
+                anyString(), eq(1), eq("kb1"), eq("t"), eq("u"), eq("agent-a"), eq("page"),
+                content.capture(), eq(false));
+        assertThat(content.getValue()).contains("标题", "正文").doesNotContain("<h1>", "var x");
+        verify(objects).put(anyString(), any());
+    }
+
+    /** 文件解析失败：直接拒绝，不建库、不落库、不存原件。 */
+    @Test
+    void uploadFileRejectsCorruptDocumentWithoutSaving() {
+        KnowledgeRepository repo = mock(KnowledgeRepository.class);
+        ObjectStore objects = mock(ObjectStore.class);
+        KnowledgeAppService service = service(repo, mock(VectorStore.class), objects, null);
+
+        assertThatThrownBy(() -> service.uploadFile(
+                        "t", "u", "kb1", null, null, "broken.pdf", "application/pdf",
+                        "%PDF-1.4 broken".getBytes(StandardCharsets.UTF_8)))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("document parse failed");
+        verifyNoInteractions(repo);
+        verifyNoInteractions(objects);
+    }
+
+    /** 粘贴正文与文件抽取都跟随配置 Bean 的 max-content-bytes，不是写死的 2MB。 */
+    @Test
+    void uploadFollowsConfiguredContentLimit() {
+        KnowledgeRepository repo = mock(KnowledgeRepository.class);
+        KnowledgeProperties properties = new KnowledgeProperties();
+        properties.setMaxContentBytes(DataSize.ofBytes(4));
+        KnowledgeAppService service = service(
+                repo, mock(VectorStore.class), mock(ObjectStore.class), null,
+                mock(KnowledgeIndexLauncher.class), properties);
+
+        assertThatThrownBy(() -> service.upload("t", "u", "kb1", null, "t", "12345"))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("content exceeds 4 bytes");
+        assertThatThrownBy(() -> service.uploadFile(
+                        "t", "u", "kb1", null, "t", "a.txt", "text/plain",
+                        "12345".getBytes(StandardCharsets.UTF_8)))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("content exceeds 4 bytes");
+        verifyNoInteractions(repo);
     }
 
     @Test
@@ -257,6 +333,16 @@ class KnowledgeAppServiceTest {
             ObjectStore objects,
             AttachmentCatalog catalog,
             KnowledgeIndexLauncher indexer) {
+        return service(repo, vectors, objects, catalog, indexer, new KnowledgeProperties());
+    }
+
+    private static KnowledgeAppService service(
+            KnowledgeRepository repo,
+            VectorStore vectors,
+            ObjectStore objects,
+            AttachmentCatalog catalog,
+            KnowledgeIndexLauncher indexer,
+            KnowledgeProperties properties) {
         @SuppressWarnings("unchecked")
         ObjectProvider<KnowledgeRepository> repos = mock(ObjectProvider.class);
         when(repos.getIfAvailable()).thenReturn(repo);
@@ -264,6 +350,7 @@ class KnowledgeAppServiceTest {
         ObjectProvider<AttachmentCatalog> attachments = mock(ObjectProvider.class);
         when(attachments.getIfAvailable()).thenReturn(catalog);
         return new KnowledgeAppService(
-                repos, indexer, vectors, objects, attachments, "companion-v1", "knowledge");
+                repos, indexer, vectors, objects, attachments, "companion-v1", "knowledge",
+                properties);
     }
 }

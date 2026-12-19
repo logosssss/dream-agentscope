@@ -62,7 +62,7 @@
 | `application` | `QuotaGuard`、`RedisDailyTokenAccumulator`、`RedisDailyCostAccumulator`、`SessionTurnGuard`、`ConcurrentRunGuard` | 请求额度键 `quota:{tenant}:{user}:{yyyyMMdd}`；token 键 `quota-tokens:...`；费用键 `quota-cost:...`。会话短锁 `turn:{tenant}:{user}:{session}`，结束即释放。同时运行键 `concurrent:{tenant}`，结束减一 |
 | `application.auth.gate` | `AccessAccountGate`、`OpenTenantGate`、`OpenTenantUserGate` | 对话以外先过登录会话里的租户和用户；MySQL 关闭时已有会话放行、不查 `tenant_user`，打开后改走目录 |
 | `application.auth.wx` | `WxLoginService`、`WxRemote`、`WxWeixin` | 网站出票、小程序确认与微信 HTTP；`access_token` 经 `CacheFacade.kv` 共享 |
-| `api.controller` | `KnowledgeController` | `POST/GET/DELETE /api/kb`，列表带建库时间；`GET /api/kb/{kbId}` 看一个库，含创建时间；`GET /api/kb/{kbId}/documents`；`GET /api/kb/documents/{docId}` 看最新一版的状态和时间，不读正文；`POST /api/kb/documents` JSON 正文；`POST /api/kb/documents/file` 纯文本 multipart（≤2MB）；status / reindex / `DELETE` 文档。立即返回 PENDING |
+| `api.controller` | `KnowledgeController` | `POST/GET/DELETE /api/kb`，列表带建库时间；`GET /api/kb/limits` 当前生效上限（multipart 实际文件上限 + 可热更的正文上限）；`GET /api/kb/{kbId}`；`GET /api/kb/{kbId}/documents`；`GET /api/kb/documents/{docId}` 最新一版状态和时间，不读正文；`POST /api/kb/documents` JSON 正文；`POST /api/kb/documents/file` multipart（PDF/DOCX/XLSX/PPTX/HTML/纯文本，同步抽取，上限取 Nacos）；status / reindex / `DELETE` 文档。立即返回 PENDING |
 | `api.controller` | `AttachmentController` | `GET /api/attachments` 列出本人本租户仍启用的附件；`GET /api/attachments/{id}` 看 MIME、大小和创建时间；`POST /api/attachments` JSON 只登记元数据；`POST /api/attachments/file` multipart 写入 `ObjectStore`（≤5MB）；`POST /api/attachments/{id}/disable` 改成 `DELETED`；`POST /api/attachments/{id}/restore` 改回 `ACTIVE`；`GET /api/attachments/{id}/content` 下载正文；`GET /api/attachments/{id}/refs` 列出引用和挂上的时间；`POST /api/attachments/{id}/refs` 挂引用 |
 | `api.controller` | `DeletionRequestController` | `GET /api/deletion-requests` 列出本人本租户的删除请求；`GET /api/deletion-requests/{requestId}` 看一条，含提出时间；`POST /api/deletion-requests` 登记待处理。不批准，也不真正删除 |
 | `api.controller` | `FeedbackController` | `GET /api/feedback` 列出本人反馈；`GET /api/feedback/{id}` 看一条，含创建时间；`POST /api/feedback` 登记 1 到 5 的评分。不核运行，也不收文件 |
@@ -71,7 +71,7 @@
 | `api.dto.account` | `TaskSummary` / `TaskDetail` / `TodoRequest` / `FeedbackRequest` / `DeletionRequest` | 任务、待办、反馈与删除请求入参或摘要 |
 | `application` | `TaskQuery` / `MysqlTaskQuery` | 按用户和租户读 `agent_task`。详情再带开始结束时间。MySQL 关闭时没有实现 |
 | `application` | `AttachmentAppService` | 先写对象再登记。`storage_type` 跟实现走。路径 `att/{tenant}/{user}/{id}/{fileName}`。目录不可用或超限不写对象。登记失败尝试回滚对象。下载只读本人 `att/` 或 `kb/` 对象键，JSON 声称的盘路径不读 |
-| `application` | `KnowledgeAppService`、`KnowledgeIndexLauncher`、`KnowledgeTextFileReader` | 落库后 `@Async` 发布 `DOCUMENT_INDEX`。文件只解 UTF-8 纯文本；原始字节写入 `ObjectStore`（local / OSS / S3 / MinIO），附件 `storage_type` 跟实现走，路径为业务对象键并挂 `DOCUMENT`。删除先清向量和对象再删 MySQL。对象删失败不挡删行。MySQL 关闭时建库不可用 |
+| `application` | `KnowledgeAppService`、`KnowledgeIndexLauncher`、`KnowledgeDocumentExtractor`、`KnowledgeTextFileReader` | 落库后 `@Async` 发布 `DOCUMENT_INDEX`。文件上传先按格式同步抽取正文（PDF 逐页 / DOCX 段+表 / XLSX 工作表键值行 / PPTX 逐页 / HTML 去脚本样式 / 纯文本），失败即拒绝、不落库；正文上限读 `KnowledgeProperties`（Nacos `agentscope.knowledge.max-content-bytes`，默认 2MB，可热更）。原始字节写入 `ObjectStore`，附件 `storage_type` 跟实现走，路径为业务对象键并挂 `DOCUMENT`。删除先清向量和对象再删 MySQL。对象删失败不挡删行。MySQL 关闭时建库不可用 |
 | `infrastructure.persistence.session` | `SessionMetaMapper`、`MysqlSessionMetaStore`、`MysqlSessionTurnCount` | 会话元数据与成功轮次；轮次人设检查用，不占锁 |
 | `infrastructure.persistence.message` | `ChatMessageMapper`、`MysqlChatMessageStore` | 会话气泡双写与按 seq 查询 |
 | `infrastructure.persistence.run` | `AgentRunMapper`、`AgentRunStepMapper`、`MysqlRunLog` | 运行与步骤落库 |
@@ -125,7 +125,8 @@
 - 不做服务账号 / API Key；不做独立额度桶 `api-chat*`
 - 不上 **产品** Remote Subagent / `mode=mq`（Remote 学习面见 [`remote-subagent-落地.md`](../../docs/remote-subagent-落地.md)）
 - 同步 chat 遇 ASK **不登记**活单；通知路由保留但恒空/找不到
-- 知识库上传仍不解析 PDF/Office（聊天 `attachment_read` 另支持 PDF/docx/纯文本）；删除请求批准后真删（P6）；调度按 cron/延迟真触发（P9）
+- 知识库上传不做 OCR、老式 `.doc/.xls/.ppt`、压缩包与版面还原（PDF/DOCX/XLSX/PPTX/HTML/纯文本已支持，见 [`docs/knowledge-multiformat-落地.md`](../../docs/knowledge-multiformat-落地.md)）；聊天 `attachment_read` 仍只 PDF/docx/纯文本；删除请求批准后真删（P6）；调度按 cron/延迟真触发（P9）
+- 知识库文档管理增强（知识库重命名、读最新正文，见 [`docs/kb-document-management-落地.md`](../../docs/kb-document-management-落地.md)）、RAG 检索详情持久化与回读（[`docs/rag-retrieval-details-落地.md`](../../docs/rag-retrieval-details-落地.md)）、用户端 RAG 评测（[`docs/rag-eval-落地.md`](../../docs/rag-eval-落地.md)）；评测在发起时按 `rag-eval` 动作查一次额度、每题占租户并发名额，真实调用记账沿用现有用量表
 - 待办不核运行/任务是否存在；反馈不核运行、不收文件
 - SSE 只转发运行层事件，接入层不调 `streamEvents`；通道枚举留在接入层
 - 就绪检查只探测 Milvus 地址；集合由用户进程创建
@@ -138,4 +139,3 @@
 - IM **消息**通道适配（扫码登录保持原状）
 - `BACKFILL` 只扫「未成功」的文档，不看已归档的旧版本（要清旧版本得走删除）
 - API Channel 随消息附件
-

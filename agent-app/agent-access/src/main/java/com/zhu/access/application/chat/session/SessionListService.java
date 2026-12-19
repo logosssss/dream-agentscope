@@ -23,6 +23,9 @@ public class SessionListService implements SessionIndex {
     /** 指南里的过期时间。写入后删键，下一轮重新查库。 */
     static final Duration TTL = Duration.ofMinutes(5);
 
+    /** 没指定 Agent 时的归属，与运行配置里的默认 main 对齐。 */
+    static final String DEFAULT_AGENT_ID = "companion-v1";
+
     private static final TypeReference<List<SessionSummary>> LIST = new TypeReference<>() {
     };
 
@@ -46,14 +49,16 @@ public class SessionListService implements SessionIndex {
      * 标题只留一行里的前 40 个字符，换行压成空格。
      */
     @Override
-    public void record(String tenantId, String userId, String sessionId, String channel, String text) {
+    public void record(
+            String tenantId, String userId, String sessionId, String agentId, String channel, String text) {
         if (userId == null || userId.isBlank() || sessionId == null || sessionId.isBlank()) {
             return;
         }
         String tenant = tenantId == null ? "" : tenantId;
-        store.touch(tenant, userId, sessionId, channel, title(text));
+        String agent = agent(agentId);
+        store.touch(tenant, userId, sessionId, agent, channel, title(text));
         try {
-            cache.kv().delete(cacheKey(tenant, userId));
+            cache.kv().delete(cacheKey(tenant, userId, agent));
         } catch (BusinessException error) {
             if (error.errorCode() != ErrorCode.UNAVAILABLE) {
                 throw error;
@@ -74,9 +79,10 @@ public class SessionListService implements SessionIndex {
     /**
      * 先读缓存。没有、损坏，或 Redis 不可用时查库。查库之后尽量回填，回填失败仍返回库里的结果。
      */
-    public List<SessionSummary> list(String tenantId, String userId) {
+    public List<SessionSummary> list(String tenantId, String userId, String agentId) {
         String tenant = tenantId == null ? "" : tenantId;
-        String key = cacheKey(tenant, userId);
+        String agent = agent(agentId);
+        String key = cacheKey(tenant, userId, agent);
         String cached = readCache(key);
         if (cached != null) {
             List<SessionSummary> parsed = parse(cached);
@@ -84,7 +90,7 @@ public class SessionListService implements SessionIndex {
                 return parsed;
             }
         }
-        List<SessionSummary> rows = store.list(tenant, userId);
+        List<SessionSummary> rows = store.list(tenant, userId, agent);
         writeCache(key, rows);
         return rows;
     }
@@ -113,9 +119,14 @@ public class SessionListService implements SessionIndex {
         return chatMessages.list(tenantId, userId, sessionId, limit);
     }
 
-    /** 键带租户，避免不同租户的同名用户共用一份列表。冒号换成下划线。 */
-    static String cacheKey(String tenantId, String userId) {
-        return "session-list:" + segment(tenantId) + ":" + segment(userId);
+    /** 键带租户和 Agent，避免不同租户或不同 Agent 的会话列表互相串。冒号换成下划线。 */
+    static String cacheKey(String tenantId, String userId, String agentId) {
+        return "session-list:" + segment(tenantId) + ":" + segment(userId) + ":" + segment(agentId);
+    }
+
+    /** 空 Agent 归到默认 main，和迁移回填的默认值一致。 */
+    private static String agent(String agentId) {
+        return agentId == null || agentId.isBlank() ? DEFAULT_AGENT_ID : agentId.trim();
     }
 
     /** 空白租户用减号，和额度键同一规则。 */

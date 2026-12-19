@@ -23,8 +23,9 @@ final class SessionTurn {
     /**
      * 额度通过之后才记会话。记失败由调用方释放占位并让这次对话失败。
      */
-    static void remember(SessionIndex sessions, AgentRequest request, String channel, String titleText) {
-        sessions.record(request.tenantId(), request.userId(), request.sessionId(), channel, titleText);
+    static void remember(
+            SessionIndex sessions, AgentRequest request, String agentId, String channel, String titleText) {
+        sessions.record(request.tenantId(), request.userId(), request.sessionId(), agentId, channel, titleText);
     }
 
     /**

@@ -29,6 +29,12 @@ public interface KnowledgeRepository {
     List<KnowledgeBaseItem> listBases(String tenantId, String userId);
 
     /**
+     * 给本人的库改名。名称规则同建库（非空且不超过 128 字）。
+     * 返回改到的行数；别人的或不存在时返回 0。
+     */
+    int renameBase(String kbId, String tenantId, String userId, String name);
+
+    /**
      * 某库下每个 docId 的最新一版元数据，不含正文。库不属于本人时返回空。
      */
     List<KnowledgeDocumentItem> listLatestDocuments(String kbId, String tenantId, String userId);

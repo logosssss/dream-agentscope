@@ -37,6 +37,11 @@
 | [Cache](./cache-落地.md) | `agent-cache-api` 端口 + Redis 实现，业务不碰 Redisson |
 | [Audit 拆分](./audit-split-落地.md) | 撤销 `agent-audit`，写入回落各模块 |
 | [Packaging](./packaging-落地.md) | 12→14 模块的分包口径与依赖方向 |
+| [RAG Agent](./rag-agent-落地.md) | 第二个对话 Agent `rag-v1`：只挂 `knowledge_search`、独立入口 `/rag`、会话按 Agent 隔离 |
+| [知识库多格式上传](./knowledge-multiformat-落地.md) | PDF/DOCX/XLSX/PPTX/HTML + 文本抽取；上限全由 Nacos 配置，`/api/kb/limits` 驱动前端 |
+| [知识库文档管理增强](./kb-document-management-落地.md) | `/kb` 知识库重命名、文档正文读取、查看/编辑新版本/搜索/状态筛选/分页 |
+| [RAG 检索详情](./rag-retrieval-details-落地.md) | `/rag` 回答级检索详情：向量相似度 + rerank 分数、实时 SSE、历史回放（`kb_retrieval_trace`） |
+| [用户端 RAG 评测](./rag-eval-落地.md) | `/eval` 数据集/用例、后台逐题评测、LLM Judge 四维、Hit@K/MRR、人工改判（`rag_eval_*`） |
 | [Permission Gate](./permission-gate-落地.md) | 工具级放行 / 询问 / 拒绝 |
 | [Permission Engine](./permission-engine-落地.md) | 规则编译与热更校验 |
 | [Compaction](./compaction-落地.md) | 上下文压缩接入 |

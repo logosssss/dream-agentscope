@@ -4,12 +4,13 @@
  * 通过 sidebar / before-input / header-actions 插槽让 Agent 定制形态。
  */
 import MarkdownContent from '@/platform/chat-core/components/MarkdownContent.vue'
+import RetrievalDetails from '@/platform/chat-core/components/RetrievalDetails.vue'
 import { useStreaming } from '@/platform/chat-core/composables/useStreaming'
 import { useChatStore, type ChatMessageAttachment } from '@/platform/chat-core/stores/useChatStore'
 import { uploadAttachmentFile, downloadAttachment } from '@/shared/api/attachment-api'
 import { getQuota } from '@/shared/api/quota-api'
 import { clearSession } from '@/shared/auth/session'
-import type { QuotaMeter, QuotaSnapshot } from '@/shared/types/api.types'
+import type { KnowledgeRetrievalDetail, QuotaMeter, QuotaSnapshot } from '@/shared/types/api.types'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useSlots, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
@@ -464,6 +465,12 @@ async function send(overrideText?: string) {
           // 人设/危机出口可能只给全文；有增量时也用终态覆盖，避免和护栏改写不一致
           assistant.content = full
         },
+        onRetrieval: (detail: KnowledgeRetrievalDetail) => {
+          if (!assistant.retrievals) {
+            assistant.retrievals = []
+          }
+          assistant.retrievals.push(detail)
+        },
         onStatus: (tip) => {
           statusTip.value = tip
           emit('status', tip)
@@ -616,8 +623,8 @@ onBeforeUnmount(() => {
         <div
           v-for="msg in messages"
           :key="msg.id"
-          class="flex"
-          :class="msg.role === 'user' ? 'justify-end' : 'justify-start'"
+          class="flex flex-col gap-1.5"
+          :class="msg.role === 'user' ? 'items-end' : 'items-start'"
         >
           <div
             class="max-w-[80%] break-words px-4 py-2.5 text-sm leading-relaxed"
@@ -645,6 +652,12 @@ onBeforeUnmount(() => {
                 {{ att.fileName || att.attachmentId }}
               </button>
             </div>
+          </div>
+          <div
+            v-if="msg.role === 'assistant' && msg.retrievals?.length"
+            class="w-full max-w-[80%]"
+          >
+            <RetrievalDetails :calls="msg.retrievals" />
           </div>
         </div>
       </div>

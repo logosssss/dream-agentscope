@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
+import type { KnowledgeRetrievalDetail } from '@/shared/types/api.types'
 
 /**
  * 多 Agent 可扩展的消息存储。复合键 agentId:sessionId 隔离会话。
@@ -19,6 +20,8 @@ export interface ChatMessage {
   content: string
   streaming?: boolean
   attachments?: ChatMessageAttachment[]
+  /** 这一条助手回答的检索详情（knowledge_retrieval 事件或历史回读）；仅 /rag 展示。 */
+  retrievals?: KnowledgeRetrievalDetail[]
 }
 
 export const useChatStore = defineStore('chat', () => {

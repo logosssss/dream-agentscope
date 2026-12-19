@@ -26,7 +26,7 @@ class SessionTurnTest {
         RecordingMessages messages = new RecordingMessages();
         AtomicLong linked = new AtomicLong(-1);
         AgentRequest request = new AgentRequest("docs-v1", "tenant-a", "user-a", "session-a", "prompt", "body");
-        SessionTurn.remember(sessions, request, "WEB", "shown");
+        SessionTurn.remember(sessions, request, "docs-v1", "WEB", "shown");
         SessionTurn.finish(
                 Logger.getLogger("test"),
                 runs,
@@ -47,6 +47,7 @@ class SessionTurnTest {
         assertThat(sessions.tenantId).isEqualTo("tenant-a");
         assertThat(sessions.userId).isEqualTo("user-a");
         assertThat(sessions.sessionId).isEqualTo("session-a");
+        assertThat(sessions.agentId).isEqualTo("docs-v1");
         assertThat(sessions.channel).isEqualTo("WEB");
         assertThat(sessions.text).isEqualTo("shown");
         assertThat(runs.tenantId).isEqualTo("tenant-a");
@@ -62,15 +63,18 @@ class SessionTurnTest {
         private String tenantId;
         private String userId;
         private String sessionId;
+        private String agentId;
         private String channel;
         private String text;
 
         /** 原样留下调用参数，供断言身份来自 AgentRequest。 */
         @Override
-        public void record(String tenantId, String userId, String sessionId, String channel, String text) {
+        public void record(
+                String tenantId, String userId, String sessionId, String agentId, String channel, String text) {
             this.tenantId = tenantId;
             this.userId = userId;
             this.sessionId = sessionId;
+            this.agentId = agentId;
             this.channel = channel;
             this.text = text;
         }

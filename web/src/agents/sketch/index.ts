@@ -7,6 +7,8 @@ export const sketchAgent: AgentRegistration = {
   id: 'sketch-v1',
   slug: 'sketch',
   name: '速记草稿',
+  description: '速记草稿 · 仅测试',
+  lab: true,
   icon: 'Pen',
   themeColor: '#0d9488',
   component: () => import('./views/SketchView.vue'),

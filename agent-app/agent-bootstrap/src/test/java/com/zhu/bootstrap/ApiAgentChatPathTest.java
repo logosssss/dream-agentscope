@@ -77,7 +77,7 @@ class ApiAgentChatPathTest {
                 new TestSemanticProvider(),
                 new QuotaGuard(new FakeCacheFacade(), new AccessLimitProperties(), Clock.systemUTC()),
                 new ConcurrentRunGuard(new FakeCacheFacade(), 120),
-                (tenant, user, session, channel, text) -> recordedChannel.set(channel),
+                (tenant, user, session, agent, channel, text) -> recordedChannel.set(channel),
                 (tenant, user, session, trigger, status, runId, requestId, clientIp, input, output, error, steps, started) -> {
                 },
                 tenantId -> {

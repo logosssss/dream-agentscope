@@ -43,6 +43,12 @@ public class AbsentKnowledgeRepository implements KnowledgeRepository {
         return List.of();
     }
 
+    /** MySQL 关闭时不可用。 */
+    @Override
+    public int renameBase(String kbId, String tenantId, String userId, String name) {
+        throw new BusinessException(ErrorCode.UNAVAILABLE, "knowledge repository is unavailable");
+    }
+
     @Override
     public List<KnowledgeDocumentItem> listLatestDocuments(String kbId, String tenantId, String userId) {
         return List.of();

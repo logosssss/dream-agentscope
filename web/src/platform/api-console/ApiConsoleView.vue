@@ -68,7 +68,7 @@ const busy = computed(() => {
 async function refreshSessions() {
   loadingSessions.value = true
   try {
-    const all = await listSessions()
+    const all = await listSessions(AGENT_ID)
     sessionRows.value = all.filter((row) => (row.channel || '').toUpperCase() === API_SESSION_CHANNEL)
     syncSessionDetail()
   } catch (e) {

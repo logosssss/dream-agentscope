@@ -48,6 +48,26 @@ class DashScopeChunkRerankerTest {
                 .containsExactly("c", "a");
     }
 
+    /** 带分数解析：relevance_score 保留，缺失为 null；按 API 顺序映射候选。 */
+    @Test
+    void parseScoresKeepsRelevanceScoreAndMapsInOrder() {
+        List<DashScopeChunkReranker.RankedScore> scores = DashScopeChunkReranker.parseScores(
+                "{\"output\":{\"results\":[{\"index\":2,\"relevance_score\":0.9},"
+                        + "{\"index\":0,\"relevance_score\":0.5},{\"index\":9}]}}");
+        assertThat(scores).extracting(DashScopeChunkReranker.RankedScore::index).containsExactly(2, 0, 9);
+        assertThat(scores.get(0).score()).isEqualTo(0.9);
+        assertThat(scores.get(1).score()).isEqualTo(0.5);
+        assertThat(scores.get(2).score()).isNull();
+
+        List<KnowledgeChunkItem> usable =
+                List.of(chunk("a", "t", "A"), chunk("b", "t", "B"), chunk("c", "t", "C"));
+        List<com.zhu.runtime.domain.knowledge.RerankedChunk> ranked =
+                DashScopeChunkReranker.mapByIndexScored(usable, scores, 2);
+        assertThat(ranked).extracting(item -> item.chunk().id()).containsExactly("c", "a");
+        assertThat(ranked).extracting(com.zhu.runtime.domain.knowledge.RerankedChunk::score)
+                .containsExactly(0.9, 0.5);
+    }
+
     /** 标题换行拼接后按字符截断；空正文剔除。 */
     @Test
     void documentTextJoinsAndTruncates() {

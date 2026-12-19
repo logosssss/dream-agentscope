@@ -8,6 +8,7 @@ import com.zhu.runtime.api.agent.RebuildResult;
 import com.zhu.runtime.api.agent.ResidentAgentReloader;
 import com.zhu.access.config.AccessLimitProperties;
 import com.zhu.access.config.ClientAuthProperties;
+import com.zhu.access.config.KnowledgeProperties;
 import com.zhu.access.config.WxMiniProperties;
 import com.zhu.runtime.config.AgentRuntimeProperties;
 import com.zhu.semantic.config.permission.PermissionProperties;
@@ -53,6 +54,8 @@ public class NacosBusinessConfigWatcher implements ApplicationRunner, Ordered {
 
     private final ClientAuthProperties auth;
 
+    private final KnowledgeProperties knowledge;
+
     private final ObjectProvider<ResidentAgentReloader> residentAgents;
 
     private final AtomicReference<ConfigService> client = new AtomicReference<>();
@@ -70,6 +73,7 @@ public class NacosBusinessConfigWatcher implements ApplicationRunner, Ordered {
             PermissionProperties permissions,
             WxMiniProperties wxMini,
             ClientAuthProperties auth,
+            KnowledgeProperties knowledge,
             ObjectProvider<ResidentAgentReloader> residentAgents) {
         this.environment = environment;
         this.accessLimits = accessLimits;
@@ -77,6 +81,7 @@ public class NacosBusinessConfigWatcher implements ApplicationRunner, Ordered {
         this.permissions = permissions;
         this.wxMini = wxMini;
         this.auth = auth;
+        this.knowledge = knowledge;
         this.residentAgents = residentAgents;
     }
 
@@ -200,6 +205,8 @@ public class NacosBusinessConfigWatcher implements ApplicationRunner, Ordered {
         binder.bind("agentscope.permission", Bindable.ofInstance(permissions));
         binder.bind("agentscope.wx.mini", Bindable.ofInstance(wxMini));
         binder.bind("agentscope.auth", Bindable.ofInstance(auth));
+        binder.bind("agentscope.knowledge", Bindable.ofInstance(knowledge));
+        knowledge.validate();
         // 热更后立刻编译一遍，坏规则当场拒绝并触发外层回滚
         compilePermissions(permissions);
     }

@@ -41,7 +41,7 @@ class ChatTenantUserTest {
                 new TestSemanticProvider(),
                 new QuotaGuard(new FakeCacheFacade(), new AccessLimitProperties(), Clock.systemUTC()),
                 new ConcurrentRunGuard(new FakeCacheFacade(), 120),
-                (tenant, user, session, channel, text) -> {
+                (tenant, user, session, agent, channel, text) -> {
                 },
                 (tenant, user, session, trigger, status, runId, requestId, clientIp, input, output, error, steps, started) -> {
                 },
