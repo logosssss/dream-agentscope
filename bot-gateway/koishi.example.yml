@@ -1,18 +1,26 @@
-# Koishi 配置模板。复制为 koishi.yml 后填入真实值；不要把密钥提交进仓库。
+# Koishi 配置模板。实际运行时由 scripts/render-config.mjs 从 .env 生成 koishi.yml；本文件仅作手工排查参考。
+# 不要把真实密钥或登录态提交进仓库。需要 Node >= 22.13.0。
 plugins:
   '@koishijs/plugin-http': {}
 
-  # QQ 官方机器人适配器（@koishijs/plugin-adapter-qq 4.14.x，单实例一份配置）
+  # ===== 微信 ClawBot / iLink（koishi-plugin-adapter-weixin-ilink 0.1.0）=====
+  # 平台标识 weixin-ilink；仅扫码账号私聊。key 的 :main 后缀是实例标识，须与 id 一致。
+  # 登录态保存在 data/adapter-weixin-ilink/main/state.json（由 npx weixin-ilink-login --id main --base-dir . 生成）。
+  'adapter-weixin-ilink:main':
+    id: main
+    name: 微信
+
+  # ===== QQ 官方机器人（@koishijs/plugin-adapter-qq 4.14.x；不需要 QQ 时可删除本段）=====
   # id = QQ 开放平台里的 AppID（截图示例 1906808982）；secret = AppSecret，不是 AppID
   # type: 测试/私域机器人填 private，公域机器人填 public；sandbox 按 QQ 平台沙箱开关填写
   # intents 184549376 = GROUP_MEMBERS(1<<24) + USER_MESSAGE(1<<25，含单聊与群 @) + MESSAGE_AUDIT(1<<27)
-  '@koishijs/plugin-adapter-qq':
-    id: '<QQ 官方机器人 AppID>'
-    secret: '<QQ 官方机器人 AppSecret>'
-    type: private
-    sandbox: false
-    protocol: websocket
-    intents: 184549376
+  # '@koishijs/plugin-adapter-qq':
+  #   id: '<QQ 官方机器人 AppID>'
+  #   secret: '<QQ 官方机器人 AppSecret>'
+  #   type: private
+  #   sandbox: false
+  #   protocol: websocket
+  #   intents: 184549376
 
   'koishi-plugin-dream-saas':
     baseUrl: http://127.0.0.1:8093
@@ -22,10 +30,16 @@ plugins:
     maxAttempts: 5
     baseBackoffMs: 2000
     httpTimeoutMs: 180000
-    replyChunkSize: 1500
-    groupRequireMention: false   # true=群聊必须@；false=群全量消息都处理（需平台权限）
+    replyChunkSize: 1500          # QQ 等普通通道分片长度
+    weixinChunkSize: 1800         # 微信 ClawBot 分片长度
+    weixinChunkDelayMs: 500       # 微信 ClawBot 分片间停顿（毫秒）
+    groupRequireMention: false   # true=群聊必须@；false=群全量消息都处理（需平台权限；仅对支持群聊的通道生效）
     bots:
-      - platform: qq
-        selfId: '1906808982'
-        botId: qq-test
-        secretRef: BOT_QQ_TEST_SIGNING_SECRET
+      - platform: weixin-ilink
+        selfId: ''                # 由适配器登录后自动获取；单机器人留空
+        botId: weixin-test
+        secretRef: BOT_WEIXIN_SIGNING_SECRET
+      # - platform: qq
+      #   selfId: '1906808982'
+      #   botId: qq-test
+      #   secretRef: BOT_QQ_TEST_SIGNING_SECRET

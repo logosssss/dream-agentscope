@@ -4,6 +4,9 @@ import { createPool, Pool } from 'mysql2/promise'
 
 export const name = 'dream-saas'
 
+/** 微信 ClawBot（iLink）适配器的 Koishi platform 标识。 */
+const WEIXIN_ILINK = 'weixin-ilink'
+
 export interface BotBinding {
   platform: string
   selfId?: string
@@ -21,6 +24,8 @@ export interface Config {
   baseBackoffMs: number
   httpTimeoutMs: number
   replyChunkSize: number
+  weixinChunkSize: number
+  weixinChunkDelayMs: number
   groupRequireMention: boolean
 }
 
@@ -39,6 +44,8 @@ export const Config: Schema<Config> = Schema.object({
   baseBackoffMs: Schema.number().default(2000),
   httpTimeoutMs: Schema.number().default(180000),
   replyChunkSize: Schema.number().default(1500),
+  weixinChunkSize: Schema.number().default(1800),
+  weixinChunkDelayMs: Schema.number().default(500),
   groupRequireMention: Schema.boolean().default(true),
 })
 
@@ -151,6 +158,11 @@ export function apply(ctx: Context, config: Config) {
       return
     }
     const isGroup = !session.isDirect
+    // 微信 ClawBot 只支持与绑定账号的私聊；任何群消息都不进入业务层。
+    if (isGroup && platform === WEIXIN_ILINK) {
+      logger.debug('weixin-ilink group message ignored')
+      return
+    }
     const mentioned = isMentioned(session)
     if (isGroup && config.groupRequireMention && !mentioned) {
       return
@@ -215,7 +227,7 @@ export function apply(ctx: Context, config: Config) {
             throw new Error('BOT_NOT_CONFIGURED')
           }
           const reply = await callDreamSaas(binding, row)
-          const chunks = splitText(formatForQQ(reply).trim(), config.replyChunkSize)
+          const chunks = splitText(formatForPlainText(reply).trim(), chunkSizeFor(row.platform))
           if (chunks.length === 0) {
             throw new Error('EMPTY_REPLY')
           }
@@ -307,10 +319,17 @@ export function apply(ctx: Context, config: Config) {
               + 'WHERE id = ?',
             [row.id],
           )
+          // 微信 ClawBot 有发送频率与上下文窗口限制：分片之间稍作停顿，降低触发限流的概率。
+          if (row.platform === WEIXIN_ILINK && config.weixinChunkDelayMs > 0) {
+            await sleep(config.weixinChunkDelayMs)
+          }
         } catch (error) {
           const attempts = Number(row.attempts || 0) + 1
           const code = errorCode(error)
-          if (attempts >= Math.max(1, config.maxAttempts)) {
+          // 微信 ClawBot 的发送失败无法区分「未送达」与「已送达但响应异常」，
+          // 自动重发可能导致用户收到重复消息，因此首次失败即标记 DEAD，由人工判断。
+          const noRetry = row.platform === WEIXIN_ILINK
+          if (noRetry || attempts >= Math.max(1, config.maxAttempts)) {
             await pool.execute(
               "UPDATE dream_bot_outbound SET status = 'DEAD', error_code = ? WHERE id = ?",
               [code, row.id],
@@ -349,6 +368,10 @@ export function apply(ctx: Context, config: Config) {
     if (!binding || binding.platform !== platform) {
       throw pushError(404, 'BOT_NOT_CONFIGURED')
     }
+    // ClawBot 只能在用户最近一条消息的回复上下文里发言，不能承诺主动/定时推送。
+    if (binding.platform === WEIXIN_ILINK) {
+      throw pushError(400, 'CHANNEL_PUSH_UNSUPPORTED')
+    }
     const timestamp = String(headerValue(headers, 'x-bot-timestamp') ?? '')
     const nonce = String(headerValue(headers, 'x-bot-nonce') ?? '')
     const signature = String(headerValue(headers, 'x-bot-signature') ?? '')
@@ -384,7 +407,7 @@ export function apply(ctx: Context, config: Config) {
     if (!koishiBot) {
       throw pushError(503, 'KOISHI_BOT_NOT_FOUND')
     }
-    const chunks = splitText(formatForQQ(text).trim(), config.replyChunkSize)
+    const chunks = splitText(formatForPlainText(text).trim(), chunkSizeFor(platform))
     if (chunks.length === 0) {
       throw pushError(400, 'EMPTY_PUSH_TEXT')
     }
@@ -511,6 +534,16 @@ export function apply(ctx: Context, config: Config) {
     return Math.min(Math.max(1, config.baseBackoffMs) * 2 ** Math.min(attempts - 1, 10), 60000)
   }
 
+  function chunkSizeFor(platform: string): number {
+    return platform === WEIXIN_ILINK
+      ? Math.max(1, Math.trunc(config.weixinChunkSize || 1800))
+      : Math.max(1, Math.trunc(config.replyChunkSize || 1500))
+  }
+
+  function sleep(ms: number): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, ms))
+  }
+
   function sign(secret: string, timestamp: string, nonce: string, body: string): string {
     return createHmac('sha256', secret).update(`${timestamp}\n${nonce}\n${body}`).digest('hex')
   }
@@ -618,8 +651,8 @@ export function splitText(text: string, size: number): string[] {
   return chunks
 }
 
-/** QQ 普通文本消息不渲染 Markdown；发送前转成干净纯文本，避免 ** / ### / 链接语法直接露出来。 */
-export function formatForQQ(input: string): string {
+/** 普通文本消息不渲染 Markdown；发送前转成干净纯文本，避免 ** / ### / 链接语法直接露出来。 */
+export function formatForPlainText(input: string): string {
   if (!input) {
     return ''
   }
@@ -648,6 +681,9 @@ export function formatForQQ(input: string): string {
   text = text.replace(/<br\s*\/?>/gi, '\n')
   return text.replace(/[ \t]+$/gm, '').replace(/\n{3,}/g, '\n\n').trim()
 }
+
+/** 兼容旧调用方（QQ 通道沿用原名）。 */
+export const formatForQQ = formatForPlainText
 
 function findKoishiBot(ctx: Context, platform: string, selfId: string): any {
   const bots: any = (ctx as any).bots

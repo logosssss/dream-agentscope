@@ -104,6 +104,10 @@ public class AdminBotPushScheduleService {
         if (!Boolean.TRUE.equals(bot.getEnabled())) {
             throw new BusinessException(ErrorCode.BAD_REQUEST, "bot is disabled");
         }
+        if (AdminBotService.isWeixinIlink(bot.getChannel())) {
+            throw new BusinessException(ErrorCode.BAD_REQUEST,
+                    "微信 ClawBot 通道不支持定时推送：只能在用户最近一条消息的上下文内回复");
+        }
         BotGroup selectedGroup = null;
         if ("single".equals(targetType)) {
             Long count = bindings.selectCount(Wrappers.<BotUserBinding>lambdaQuery()

@@ -86,6 +86,13 @@ public class AdminBotService {
     public record PushPartStatus(int partNo, String status, int attempts, String errorCode, String sentAt) {
     }
 
+    /** 微信 ClawBot（iLink）通道：仅私聊、只能在用户最近消息的上下文内回复。 */
+    public static final String WEIXIN_ILINK = "weixin-ilink";
+
+    public static boolean isWeixinIlink(String channel) {
+        return WEIXIN_ILINK.equals(channel);
+    }
+
     /** 主动推送固定文本：目标必须是已绑定单聊用户或已启用群白名单；经 Koishi 内部入口写入 outbox。 */
     public PushResult pushBot(PushRequest request) {
         if (request == null || !notBlank(request.botId()) || !notBlank(request.targetId())
@@ -105,6 +112,10 @@ public class AdminBotService {
         }
         if (!Boolean.TRUE.equals(bot.getEnabled())) {
             throw new BusinessException(ErrorCode.BAD_REQUEST, "bot is disabled");
+        }
+        if (isWeixinIlink(bot.getChannel())) {
+            throw new BusinessException(ErrorCode.BAD_REQUEST,
+                    "微信 ClawBot 通道不支持主动推送：只能在用户最近一条消息的上下文内回复");
         }
         if ("single".equals(targetType)) {
             Long count = bindings.selectCount(Wrappers.<BotUserBinding>lambdaQuery()
@@ -313,8 +324,9 @@ public class AdminBotService {
         if (tenantId == null || tenantId.length() > 64) {
             throw new BusinessException(ErrorCode.BAD_REQUEST, "tenantId 必填且不超过 64 字符");
         }
-        if (!"wecom".equals(channel) && !"wechat".equals(channel) && !"qq".equals(channel)) {
-            throw new BusinessException(ErrorCode.BAD_REQUEST, "channel 必须是 wecom / wechat / qq");
+        if (!"wecom".equals(channel) && !"wechat".equals(channel) && !"qq".equals(channel)
+                && !WEIXIN_ILINK.equals(channel)) {
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "channel 必须是 wecom / wechat / qq / weixin-ilink");
         }
         if (name == null || name.length() > 128) {
             throw new BusinessException(ErrorCode.BAD_REQUEST, "name 必填且不超过 128 字符");
@@ -415,6 +427,9 @@ public class AdminBotService {
                 .eq(BotRegistry::getBotId, botId));
         if (bot == null) {
             throw new BusinessException(ErrorCode.NOT_FOUND, "bot not found");
+        }
+        if (isWeixinIlink(bot.getChannel())) {
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "微信 ClawBot 通道不支持群聊");
         }
         boolean enabled = request.enabled() == null || request.enabled();
         String defaultActor = trim(request.defaultActorExternalUserId());

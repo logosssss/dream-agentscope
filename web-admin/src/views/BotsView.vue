@@ -28,6 +28,8 @@ import {
 import { computed, onMounted, reactive, ref } from 'vue'
 
 const bots = ref<BotConfig[]>([])
+// 微信 ClawBot（weixin-ilink）只能在用户最近一条消息的上下文内回复，不参与主动/定时推送。
+const pushableBots = computed(() => bots.value.filter((bot) => bot.channel !== 'weixin-ilink'))
 const bindings = ref<BotBinding[]>([])
 const groups = ref<BotGroup[]>([])
 const loading = ref(false)
@@ -419,6 +421,7 @@ function channelLabel(channel: string): string {
   if (channel === 'wecom') return '企业微信'
   if (channel === 'wechat') return '微信公众号'
   if (channel === 'qq') return 'QQ 官方机器人'
+  if (channel === 'weixin-ilink') return '微信 ClawBot（仅私聊）'
   return channel
 }
 
@@ -434,6 +437,7 @@ onMounted(() => {
         <h2 class="text-lg font-semibold">Bot 接入</h2>
         <p class="text-xs text-[var(--color-text-muted)]">
           配置 QQ / 微信 / 企业微信 Bot、查看外部账号绑定与群白名单。secretRef 只填环境变量/属性名，不填密钥。
+          微信 ClawBot（weixin-ilink）通道仅支持与绑定账号的私聊被动回复，不支持群聊、主动推送与定时推送。
         </p>
       </div>
       <button
@@ -466,6 +470,7 @@ onMounted(() => {
             <option value="wecom">企业微信</option>
             <option value="wechat">微信公众号</option>
             <option value="qq">QQ 官方机器人</option>
+            <option value="weixin-ilink">微信 ClawBot（仅私聊）</option>
           </select>
         </label>
         <label class="text-xs text-[var(--color-text-muted)]">
@@ -490,14 +495,14 @@ onMounted(() => {
       <div>
         <h3 class="text-sm font-semibold">定时推送（固定文本 / 搭子生成）</h3>
         <p class="mt-1 text-xs text-[var(--color-text-muted)]">
-          到点由 Dream-SaaS 管理进程推送：固定文本直接发；「搭子生成」会先按提示词调用 companion，再把生成内容主动发送到目标。单聊走个人会话/记忆；群聊走群级会话/记忆，并优先使用群白名单的「默认归因用户」作为额度归因用户（可在下方群白名单配置）。支持 5 段或 Spring 6 段 cron。
+          到点由 Dream-SaaS 管理进程推送：固定文本直接发；「搭子生成」会先按提示词调用 companion，再把生成内容主动发送到目标。单聊走个人会话/记忆；群聊走群级会话/记忆，并优先使用群白名单的「默认归因用户」作为额度归因用户（可在下方群白名单配置）。支持 5 段或 Spring 6 段 cron。微信 ClawBot（weixin-ilink）通道不支持定时推送，不在下方可选范围。
         </p>
       </div>
       <div class="grid gap-3 md:grid-cols-3">
         <label class="text-xs text-[var(--color-text-muted)]">Bot
           <select v-model="scheduleForm.botId" class="mt-1 w-full rounded border border-slate-300 px-2 py-1.5 text-sm text-[var(--color-text-main)]" @change="onScheduleBotOrTypeChange">
             <option value="">请选择 Bot</option>
-            <option v-for="bot in bots" :key="bot.botId" :value="bot.botId">{{ bot.name }}（{{ bot.botId }}）</option>
+            <option v-for="bot in pushableBots" :key="bot.botId" :value="bot.botId">{{ bot.name }}（{{ bot.botId }}）</option>
           </select>
         </label>
         <label class="text-xs text-[var(--color-text-muted)]">目标类型
@@ -666,13 +671,14 @@ onMounted(() => {
         <h3 class="text-sm font-semibold">Bot 消息推送（主动触达）</h3>
         <p class="mt-1 text-xs text-[var(--color-text-muted)]">
           向已绑定单聊用户或已启用白名单群主动发送固定文本；主动消息没有原消息 msg_id，需要 QQ 平台支持主动消息权限。
+          微信 ClawBot（weixin-ilink）通道不支持主动推送，不在下方可选范围。
         </p>
       </div>
       <div class="grid gap-3 md:grid-cols-3">
         <label class="text-xs text-[var(--color-text-muted)]">Bot
           <select v-model="pushForm.botId" class="mt-1 w-full rounded border border-slate-300 px-2 py-1.5 text-sm text-[var(--color-text-main)]" @change="onPushBotOrTypeChange">
             <option value="">请选择 Bot</option>
-            <option v-for="bot in bots" :key="bot.botId" :value="bot.botId">{{ bot.name }}（{{ bot.botId }}）</option>
+            <option v-for="bot in pushableBots" :key="bot.botId" :value="bot.botId">{{ bot.name }}（{{ bot.botId }}）</option>
           </select>
         </label>
         <label class="text-xs text-[var(--color-text-muted)]">目标类型
