@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhu.readmodel.persistence.bot.BotPushScheduleMapper">
+
+    <select id="findDue" resultType="com.zhu.readmodel.entity.bot.BotPushSchedule">
+        SELECT id, schedule_id, bot_id, tenant_id, target_type, target_id, content, mode, prompt,
+               actor_external_user_id, cron_expr,
+               timezone, enabled, next_fire_at, last_fire_at, last_status, last_error,
+               created_at, updated_at
+        FROM bot_push_schedule
+        WHERE enabled = 1 AND next_fire_at &lt;= #{now}
+        ORDER BY next_fire_at, id
+        LIMIT #{limit}
+    </select>
+
+    <update id="advance">
+        UPDATE bot_push_schedule
+        SET next_fire_at = #{next}
+        WHERE id = #{id} AND next_fire_at = #{expected} AND enabled = 1
+    </update>
+
+    <update id="markFired">
+        UPDATE bot_push_schedule
+        SET last_fire_at = #{firedAt}, last_status = #{status}, last_error = #{error}
+        WHERE id = #{id}
+    </update>
+
+    <update id="disable">
+        UPDATE bot_push_schedule SET enabled = 0 WHERE id = #{id}
+    </update>
+</mapper>

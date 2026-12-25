@@ -158,6 +158,13 @@ async function signOut() {
             >
               Prompt
             </RouterLink>
+            <RouterLink
+              to="/bots"
+              class="rounded-md px-2.5 py-1"
+              active-class="bg-blue-50 text-[var(--color-brand-primary)] font-medium"
+            >
+              Bot
+            </RouterLink>
           </nav>
         </div>
         <div class="flex items-center gap-3">

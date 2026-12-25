@@ -83,6 +83,11 @@ const router = createRouter({
           name: 'prompts',
           component: () => import('@/views/PromptsView.vue'),
         },
+        {
+          path: 'bots',
+          name: 'bots',
+          component: () => import('@/views/BotsView.vue'),
+        },
       ],
     },
     // 本地开发从旧地址（如现网前缀 /ops）进入或路径不存在时，统一回到默认页，

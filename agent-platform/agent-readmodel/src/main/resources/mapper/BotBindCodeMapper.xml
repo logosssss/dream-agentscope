@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhu.readmodel.persistence.bot.BotBindCodeMapper">
+
+    <!-- 一次性消费：仅未使用且未过期可更新成功。 -->
+    <update id="consume">
+        UPDATE bot_bind_code
+        SET used_at = #{usedAt}
+        WHERE code_hash = #{codeHash}
+          AND tenant_id = #{tenantId}
+          AND used_at IS NULL
+          AND expires_at &gt; #{usedAt}
+    </update>
+</mapper>

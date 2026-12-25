@@ -1,0 +1,26 @@
+{
+  "name": "koishi-plugin-dream-saas",
+  "version": "0.1.0",
+  "description": "Dream-SaaS Bot Gateway: reliable delivery to Dream-SaaS internal bot ingress",
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "files": ["lib", "src"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "peerDependencies": {
+    "koishi": "^4.18.11"
+  },
+  "dependencies": {
+    "mysql2": "^3.27.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^7.1.2"
+  },
+  "koishi": {
+    "description": {
+      "zh": "Dream-SaaS 通道网关：消息去重、outbox、重试与内部 bot 入口转发"
+    }
+  }
+}

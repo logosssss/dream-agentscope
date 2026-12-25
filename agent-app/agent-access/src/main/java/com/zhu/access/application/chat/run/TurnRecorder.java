@@ -43,11 +43,42 @@ public final class TurnRecorder {
             List<RunStep> steps,
             long startedNanos,
             LongConsumer afterUserMessage) {
+        completeScoped(
+                log, runs, sessions, messages, tenantId, userId, userId, sessionId, agentId, trigger,
+                status, runId, requestId, clientIp, inputText, output, errorCode, steps,
+                startedNanos, afterUserMessage);
+    }
+
+    /**
+     * 群聊版本：运行记录/用量归触发者 actorUserId；会话挂接与消息历史归运行主体 scopeUserId。
+     * 单聊 actor 与 scope 相同。
+     */
+    public static void completeScoped(
+            Logger log,
+            RunLog runs,
+            SessionIndex sessions,
+            ChatMessageStore messages,
+            String tenantId,
+            String actorUserId,
+            String scopeUserId,
+            String sessionId,
+            String agentId,
+            String trigger,
+            String status,
+            String runId,
+            String requestId,
+            String clientIp,
+            String inputText,
+            String output,
+            String errorCode,
+            List<RunStep> steps,
+            long startedNanos,
+            LongConsumer afterUserMessage) {
         String id = runId == null || runId.isBlank() ? Ids.newId() : runId;
         try {
             runs.complete(
                     tenantId,
-                    userId,
+                    actorUserId,
                     sessionId,
                     agentId,
                     trigger,
@@ -60,7 +91,7 @@ public final class TurnRecorder {
                     errorCode,
                     steps,
                     startedNanos);
-            sessions.attachRun(tenantId, userId, sessionId, id);
+            sessions.attachRun(tenantId, scopeUserId, sessionId, id);
         } catch (RuntimeException error) {
             log.warning("run record failed");
         }
@@ -70,7 +101,7 @@ public final class TurnRecorder {
         try {
             long userSeq = messages.appendTurn(
                     tenantId,
-                    userId,
+                    scopeUserId,
                     sessionId,
                     id,
                     inputText == null ? "" : inputText,

@@ -1,0 +1,5 @@
+node_modules/
+plugins/*/lib/
+koishi.yml
+.env
+*.log

@@ -72,6 +72,7 @@ const sections: NavSection[] = [
       { to: '/eval', label: 'RAG 评测', hint: '数据集 · 打分 · 改判', glyph: '评' },
       { to: '/usage', label: '用量', hint: '请求 · Token · 费用', glyph: '量' },
       { to: '/feedback', label: '反馈', hint: '问题与建议', glyph: '馈' },
+      { to: '/bindings', label: '绑定管理', hint: '微信 · 企业微信 Bot', glyph: '绑' },
     ],
   },
 ]

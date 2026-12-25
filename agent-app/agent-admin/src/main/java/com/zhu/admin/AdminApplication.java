@@ -10,6 +10,7 @@ import com.zhu.semantic.config.permission.PermissionMapperConfig;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Import;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 /**
  * 管理进程入口。只扫 com.zhu.admin。
@@ -20,6 +21,7 @@ import org.springframework.context.annotation.Import;
  * {@link ReadModelMapperConfig}——否则 MySQL 打开时所有依赖 readmodel Mapper 的 Bean 都建不起来。
  */
 @SpringBootApplication(scanBasePackages = "com.zhu.admin")
+@EnableScheduling
 @Import({
         MysqlTenantDirectory.class,
         MysqlTenantUserCatalog.class,

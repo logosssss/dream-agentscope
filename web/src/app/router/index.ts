@@ -95,6 +95,14 @@ const router = createRouter({
           },
         },
         {
+          path: 'bindings',
+          name: 'bindings',
+          component: () => import('@/platform/bindings/BindingsView.vue'),
+          meta: {
+            themeColor: '#475569',
+          },
+        },
+        {
           path: 'docs',
           name: 'docs',
           component: () => import('@/feature/docs/DocsListView.vue'),

@@ -46,6 +46,7 @@ class SchemaContractTest {
             Map.entry("user_todo", "UserTodoMapper.xml"),
             Map.entry("user_feedback", "UserFeedbackMapper.xml"),
             Map.entry("agent_task_schedule", "AgentTaskScheduleMapper.xml"),
+            Map.entry("bot_push_schedule", "BotPushScheduleMapper.xml"),
             Map.entry("agent_run", "AgentRunMapper.xml"),
             Map.entry("agent_run_step", "AgentRunStepMapper.xml"));
 

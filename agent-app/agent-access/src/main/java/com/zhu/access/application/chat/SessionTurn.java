@@ -71,4 +71,47 @@ final class SessionTurn {
                 startedNanos,
                 afterUserMessage);
     }
+
+    /** 群聊：run 归触发者，会话与消息归 scopeUserId（群级 principal）。 */
+    static void finishScoped(
+            Logger log,
+            RunLog runs,
+            SessionIndex sessions,
+            ChatMessageStore messages,
+            AgentRequest request,
+            String scopeUserId,
+            String agentId,
+            String trigger,
+            String status,
+            String runId,
+            String requestId,
+            String clientIp,
+            String inputText,
+            String output,
+            String errorCode,
+            List<RunStep> steps,
+            long startedNanos,
+            LongConsumer afterUserMessage) {
+        TurnRecorder.completeScoped(
+                log,
+                runs,
+                sessions,
+                messages,
+                request.tenantId(),
+                request.userId(),
+                scopeUserId,
+                request.sessionId(),
+                agentId,
+                trigger,
+                status,
+                runId,
+                requestId,
+                clientIp,
+                inputText,
+                output,
+                errorCode,
+                steps,
+                startedNanos,
+                afterUserMessage);
+    }
 }

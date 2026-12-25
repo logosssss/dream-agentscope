@@ -1,0 +1,21 @@
+{
+  "name": "dream-saas-bot-gateway",
+  "private": true,
+  "description": "Koishi channel gateway for Dream-SaaS bot integration",
+  "workspaces": [
+    "plugins/koishi-plugin-dream-saas"
+  ],
+  "scripts": {
+    "config": "node scripts/render-config.mjs",
+    "prestart": "node scripts/render-config.mjs",
+    "start": "koishi start",
+    "build": "npm run build --workspace koishi-plugin-dream-saas"
+  },
+  "dependencies": {
+    "@koishijs/plugin-adapter-qq": "^4.14.0",
+    "@koishijs/plugin-http": "^0.6.3",
+    "@koishijs/plugin-proxy-agent": "^0.3.3",
+    "@koishijs/plugin-server": "^3.2.9",
+    "koishi": "^4.18.11"
+  }
+}

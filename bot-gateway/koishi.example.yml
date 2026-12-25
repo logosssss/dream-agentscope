@@ -1,0 +1,31 @@
+# Koishi 配置模板。复制为 koishi.yml 后填入真实值；不要把密钥提交进仓库。
+plugins:
+  '@koishijs/plugin-http': {}
+
+  # QQ 官方机器人适配器（@koishijs/plugin-adapter-qq 4.14.x，单实例一份配置）
+  # id = QQ 开放平台里的 AppID（截图示例 1906808982）；secret = AppSecret，不是 AppID
+  # type: 测试/私域机器人填 private，公域机器人填 public；sandbox 按 QQ 平台沙箱开关填写
+  # intents 184549376 = GROUP_MEMBERS(1<<24) + USER_MESSAGE(1<<25，含单聊与群 @) + MESSAGE_AUDIT(1<<27)
+  '@koishijs/plugin-adapter-qq':
+    id: '<QQ 官方机器人 AppID>'
+    secret: '<QQ 官方机器人 AppSecret>'
+    type: private
+    sandbox: false
+    protocol: websocket
+    intents: 184549376
+
+  'koishi-plugin-dream-saas':
+    baseUrl: http://127.0.0.1:8093
+    callerTokenRef: AGENTSCOPE_CALLER_TOKEN
+    mysqlUrlEnv: BOT_GATEWAY_MYSQL_URL
+    pollIntervalMs: 1500
+    maxAttempts: 5
+    baseBackoffMs: 2000
+    httpTimeoutMs: 180000
+    replyChunkSize: 1500
+    groupRequireMention: false   # true=群聊必须@；false=群全量消息都处理（需平台权限）
+    bots:
+      - platform: qq
+        selfId: '1906808982'
+        botId: qq-test
+        secretRef: BOT_QQ_TEST_SIGNING_SECRET

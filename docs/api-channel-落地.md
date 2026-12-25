@@ -68,3 +68,7 @@
 ## 状态
 
 grill 已结束；落地 ①～⑤ **全部完成**。本专题收口。下一总序 **Remote Subagent** 已按学习窄专题收口（见 `docs/remote-subagent-落地.md`；非产品远程工人）。若再改本专题规范，先改本文再动代码。
+
+## 后续修订
+
+- **2026-12-25**：新增 `docs/bot-channel-落地.md`（QQ/微信/企业微信 Bot 统一收口）。该方案**不改变本专题的 API Channel 本身**：`ChannelGateway` 白名单仍为 `{chatui, api}`，`/api/agent/chat*` 仍保持 Caller Token + 登录会话鉴权；Bot 通道由独立 Koishi 网关 `bot-gateway/` 承接，经用户进程内部入口 `/api/internal/bot/*`（显式 Bot HMAC + 绑定解析）执行，复用 `ChannelGateway.executeApi/streamApi`。因此本文「明确不做」中的“IM / 微信消息对话 / 第三 Channel”仍指 API Channel 专题本身；Bot 接入属于新专题边界，特此记录，避免口径冲突。

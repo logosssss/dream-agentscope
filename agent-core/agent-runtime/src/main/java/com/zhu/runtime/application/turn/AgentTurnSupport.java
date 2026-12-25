@@ -73,7 +73,7 @@ public class AgentTurnSupport {
      */
     public RuntimeContext context(AgentRequest request, String runId, TurnSignals signals) {
         return RuntimeContext.builder()
-                .userId(request.userId())
+                .userId(request.runtimeUserId())
                 .sessionId(request.sessionId())
                 .put("tenantId", request.tenantId())
                 .put("agentId", agentId(request))

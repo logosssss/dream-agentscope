@@ -35,7 +35,8 @@ public final class GateChain {
         requireUser(request.userId());
         tenants.requireActive(request.tenantId());
         tenantUsers.requireActive(request.tenantId(), request.userId());
-        owners.requireExclusive(request.tenantId(), request.userId(), request.sessionId());
+        // 群聊的会话/记忆归属群级 principal，额度与触发者仍用 request.userId
+        owners.requireExclusive(request.tenantId(), request.runtimeUserId(), request.sessionId());
         quota.check(request.tenantId(), request.userId(), action, RequestIdContext.get());
         return concurrent.open(request.tenantId());
     }

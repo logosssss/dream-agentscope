@@ -28,7 +28,7 @@ final class ApiOutbound {
             throw new BusinessException(ErrorCode.NOT_FOUND, "unknown agentId: " + id);
         }
         return new Target(
-                request.userId(),
+                request.runtimeUserId(),
                 request.sessionId(),
                 id,
                 request.userText(),

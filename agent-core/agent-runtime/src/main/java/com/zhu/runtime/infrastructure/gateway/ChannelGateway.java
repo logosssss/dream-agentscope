@@ -261,7 +261,7 @@ public class ChannelGateway implements AgentExecutor, ResidentAgentReloader {
         if (event instanceof RequireUserConfirmEvent confirm) {
             pendingAsks.remember(
                     request.tenantId(),
-                    request.userId(),
+                    request.runtimeUserId(),
                     request.sessionId(),
                     turns.agentId(request),
                     confirm.getToolCalls());
@@ -526,7 +526,7 @@ public class ChannelGateway implements AgentExecutor, ResidentAgentReloader {
     private SendOptions options(AgentRequest request, String runId, TurnSignals signals) {
         channel();
         return ChatUiRoute.options(
-                request.userId(),
+                request.runtimeUserId(),
                 request.sessionId(),
                 request.tenantId(),
                 turns.agentId(request),
