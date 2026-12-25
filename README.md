@@ -453,7 +453,6 @@ CI 的 Ubuntu runner 有 Docker，会真跑。`verify` job 之后还有一步会
 | [`docs/engineering-module-review.md`](./docs/engineering-module-review.md) | 工程 / 模块评估（边界、软退役、测试债；access 防腐分阶段） |
 | [`docs/reference/agentscope-architecture-guide.md`](./docs/reference/agentscope-architecture-guide.md) | 架构与工程设计长文（**含历史草案**；冲突时听现码 / 本 README / `docs/*-落地.md`） |
 | [`docs/reference/frontend-engineering-plan.md`](./docs/reference/frontend-engineering-plan.md) | 前端方案 |
-| [`docs/tutorial/series-plan.md`](./docs/tutorial/series-plan.md) | 系列教程《AgentScope 落地实战》：选题池、进度与双平台发布约定 |
 
 以上偏设计、学习索引与历史口径；**行为以当前代码与各模块 README 为准**。读长文时注意：Agent 状态在 MySQL `DistributedStore`（勿把文中早期 Redis Store 示例当现网）；**不引入 RocketMQ**，`mode=mq` 启动失败（勿按「接口先行、实现后补」去半套接入）。
 
