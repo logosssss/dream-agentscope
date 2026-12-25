@@ -112,7 +112,7 @@
 - 四个对话入口共用 `GateChain`：用户 → 租户 → 租户用户 → 会话归属 → 额度 → 并发名额，顺序只写一处；端口是 `TenantGate` / `TenantUserGate` / `SessionOwnerGate` / `QuotaGate` / `ConcurrentGate`，`QuotaGuard` 与 `ConcurrentRunGuard` 各实现一个
 - `GateChainTest` 是本模块第一个纯单元测试：不 mock Redis，闸门用 lambda 替身，覆盖顺序、短路、未登录拦截、action 透传
 - WEB `/api/chat*` 与 API Channel `/api/agent/chat*` + `/api-console`（[`api-channel-落地.md`](../../docs/api-channel-落地.md)）
-- 流式 ASK → `PendingAskFacade`；`GET/POST /api/approvals*` 续跑；旧审批表/通知/`APPROVAL` 待办 **已硬删**（[`approval-hard-delete-落地.md`](../../docs/approval-hard-delete-落地.md)、[`permission-gate-落地.md`](../../docs/permission-gate-落地.md)）
+- 流式 ASK → `PendingAskFacade`；`GET/POST /api/approvals*` 续跑；旧审批表/通知/`APPROVAL` 待办 **已硬删**
 - 会话/消息/运行/步骤/任务/用量/额度/待办/反馈/附件/删除请求/知识库 HTTP 面（细则见上文各段）
 - 通知 API 固定空列表（硬删后口径）；Wakeup 内部 HTTP（默认关；[`wakeup-落地.md`](../../docs/wakeup-落地.md)）
 - 调度触发面：TaskScheduleFirer 按 gentscope.schedule.enabled 扫到期行，乐观锁推进下次触发后发布任务（[ngineering-p9-schedule-落地.md](../../docs/engineering-p9-schedule-落地.md))
@@ -123,7 +123,7 @@
 ## 已知限制（刻意不做）
 
 - 不做服务账号 / API Key；不做独立额度桶 `api-chat*`
-- 不上 **产品** Remote Subagent / `mode=mq`（Remote 学习面见 [`remote-subagent-落地.md`](../../docs/remote-subagent-落地.md)）
+- 不上 **产品** Remote Subagent / `mode=mq`
 - 同步 chat 遇 ASK **不登记**活单；通知路由保留但恒空/找不到
 - 知识库上传不做 OCR、老式 `.doc/.xls/.ppt`、压缩包与版面还原（PDF/DOCX/XLSX/PPTX/HTML/纯文本已支持，见 [`docs/knowledge-multiformat-落地.md`](../../docs/knowledge-multiformat-落地.md)）；聊天 `attachment_read` 仍只 PDF/docx/纯文本；删除请求批准后真删（P6）；调度按 cron/延迟真触发（P9）
 - 知识库文档管理增强（知识库重命名、读最新正文，见 [`docs/kb-document-management-落地.md`](../../docs/kb-document-management-落地.md)）、RAG 检索详情持久化与回读（[`docs/rag-retrieval-details-落地.md`](../../docs/rag-retrieval-details-落地.md)）、用户端 RAG 评测（[`docs/rag-eval-落地.md`](../../docs/rag-eval-落地.md)）；评测在发起时按 `rag-eval` 动作查一次额度、每题占租户并发名额，真实调用记账沿用现有用量表。评测裁判系统提示词经 `PromptService` 读 Nacos `prompt.eval.judge.system`（控制台唯一编辑源，取不到/含占位符回退 `DashScopeLlmJudgeClient.SYSTEM`），见 [`docs/prompt-nacos-落地.md`](../../docs/prompt-nacos-落地.md)

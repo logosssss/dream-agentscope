@@ -116,22 +116,22 @@ AgentStreamEvent   接入层再写成 SSE
 ## 已交付（摘要）
 
 - 安全与人设：关键词/语义定档；危机输出红线；人设纠正短句或满 20 轮；流式增量可先扣后盖。图见 [`docs/diagrams/chains.md`](../../docs/diagrams/chains.md)
-- Memory：用户工作区 `MEMORY.md` + 危机闸 flush；`memory_*` 已开；情景/画像 **已硬删**（[`memory-longterm-落地.md`](../../docs/memory-longterm-落地.md)、[`memory-hard-delete-落地.md`](../../docs/memory-hard-delete-落地.md)）
-- 上下文：危机闸 Eviction → Compaction；echo 不挂（[`compaction-落地.md`](../../docs/compaction-落地.md)、[`tool-result-eviction-落地.md`](../../docs/tool-result-eviction-落地.md)）
-- Skills 窄面：`disableDynamicSkills`；工作区默认 skill 可空；`load_skill` 保留；Nacos 只读外部 Skill 仓库（`agentscope.runtime.skills.nacos`，默认关，仅 companion + RAG；[`nacos-skill-runtime-落地.md`](../../docs/nacos-skill-runtime-落地.md)）、[`skills-落地.md`](../../docs/skills-落地.md)
-- Subagent：动态关；companion 静态 `subagent-probe`（[`subagent-落地.md`](../../docs/subagent-落地.md)）
-- Permission Gate 运行入口 A + `PendingAsk*`；旧审批链路硬删（[`permission-gate-落地.md`](../../docs/permission-gate-落地.md)、[`approval-hard-delete-落地.md`](../../docs/approval-hard-delete-落地.md)）
-- 模型 provider：`dashscope:` 走百炼原生接口（Qwen 原生模型）；新增 `bailian:` 走百炼 OpenAI 兼容模式，支持 glm-5.4 / kimi-k3.1-pro / deepseek-v4.1-flash-* / qwen4-35b-a3b 等第三方模型（默认复用 `DASHSCOPE_API_KEY`，见 [`bailian-model-provider-落地.md`](../../docs/bailian-model-provider-落地.md)）
-- MCP / Sandbox / Wakeup 接线已收口（默认关或空清单不连；Nacos MCP 管理只读自动发现仅 companion、允许清单+60 秒 TTL，见 [`nacos-mcp-discovery-落地.md`](../../docs/nacos-mcp-discovery-落地.md)）
+- Memory：用户工作区 `MEMORY.md` + 危机闸 flush；`memory_*` 已开；情景/画像 **已硬删**
+- 上下文：危机闸 Eviction → Compaction；echo 不挂
+- Skills 窄面：`disableDynamicSkills`；工作区默认 skill 可空；`load_skill` 保留；Nacos 只读外部 Skill 仓库（`agentscope.runtime.skills.nacos`，默认关，仅 companion + RAG）
+- Subagent：动态关；companion 静态 `subagent-probe`
+- Permission Gate 运行入口 A + `PendingAsk*`；旧审批链路硬删
+- 模型 provider：`dashscope:` 走百炼原生接口（Qwen 原生模型）；新增 `bailian:` 走百炼 OpenAI 兼容模式，支持 glm-5.4 / kimi-k3.1-pro / deepseek-v4.1-flash-* / qwen4-35b-a3b 等第三方模型（默认复用 `DASHSCOPE_API_KEY`）
+- MCP / Sandbox / Wakeup 接线已收口（默认关或空清单不连；Nacos MCP 管理只读自动发现仅 companion、允许清单+60 秒 TTL）
 - 知识：`knowledge_search` Hybrid + Rerank；索引 sync 发布 + 入口 `@Async`；删库/附件 multipart 在接入层
 - 聊天附件：本轮多模态入模 + `attachment_read` 按需读文档
 - 图册：[`docs/diagrams/`](../../docs/diagrams/README.md)
 
 ## 已知限制（刻意不做）
 
-- 紧急 `compactionHook`：**不装**（口径 C；[`compaction-hook-落地.md`](../../docs/compaction-hook-落地.md)）
-- Skills manage / Curator / Marketplace 写面 / Promotion：**不开**；仅允许 Nacos 只读外部 Skill 仓库（[`skills-curator-落地.md`](../../docs/skills-curator-落地.md)、[`nacos-skill-runtime-落地.md`](../../docs/nacos-skill-runtime-落地.md)）
-- 动态 Subagent / 多角色工人：**不上**；Remote **仅学习声明面**，工厂不挂（[`remote-subagent-落地.md`](../../docs/remote-subagent-落地.md)）
+- 紧急 `compactionHook`：**不装**（口径 C）
+- Skills manage / Curator / Marketplace 写面 / Promotion：**不开**；仅允许 Nacos 只读外部 Skill 仓库
+- 动态 Subagent / 多角色工人：**不上**；Remote **仅学习声明面**，工厂不挂
 - MCP **全量服务发现**（仅按 Nacos 允许清单读远程 MCP）、本地包型 MCP 自动启动、Sandbox 私有仓库拉取 / 沙箱体积旋钮 / echo 扩事件、Wakeup 调度表·Inbox·TeamWakeups·跨副本 Bus：**不做**
 - `mode=mq`：启动失败；不引入 RocketMQ 依赖（切 mq 前须另专题完成客户端与消费者）
 - 本模块不写 HTTP/SSE 控制器；不注册第二个 `AgentTaskHandler`

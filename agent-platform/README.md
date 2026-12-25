@@ -32,4 +32,4 @@
 - 仅 `agent-bootstrap` / `agent-admin` 引入 **redis 实现** 做建连与装配
 - semantic / state / vector / objectstore 禁止依赖 cache（ArchUnit）
 
-锁定见 [`docs/cache-落地.md`](../docs/cache-落地.md)；拓扑短记见 [`docs/packaging-落地.md`](../docs/packaging-落地.md)「缓存层拓扑」；图册图 2：[`docs/diagrams/architecture.md`](../docs/diagrams/architecture.md)。
+锁定见 [`docs/cache-落地.md`](../docs/cache-落地.md)；图册图 2：[`docs/diagrams/architecture.md`](../docs/diagrams/architecture.md)。

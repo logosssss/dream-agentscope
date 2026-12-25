@@ -58,6 +58,8 @@ class UtcClockGuardTest {
                     .filter(path -> path.toString().endsWith(".java"))
                     .filter(path -> path.toString().replace('\\', '/').contains("/src/main/java/"))
                     .filter(path -> !path.toString().contains("/target/"))
+                    // 只扫本仓库工作区：.agents/ 下是本会话或其他 worktree 的独立检出，不属于这里的主代码
+                    .filter(path -> !root.relativize(path).startsWith(".agents"))
                     .collect(Collectors.toList());
         }
         assertThat(sources).as("main sources must be visible from " + root).isNotEmpty();

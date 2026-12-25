@@ -26,4 +26,4 @@
 - `com.zhu.product..` ↛ `access`
 - `semantic` ↛ `com.zhu.product..`（勿与 `contract.product` 包名混淆）
 
-图：[`docs/diagrams/architecture.md`](../docs/diagrams/architecture.md)（图 2～3）。锁定摘要：[`docs/packaging-落地.md`](../docs/packaging-落地.md)#多产品拓扑。
+图：[`docs/diagrams/architecture.md`](../docs/diagrams/architecture.md)（图 2～3）。
